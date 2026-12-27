@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LUVINA — Own Your Grace | Innerwear, Shapewear & Athleisure</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Cormorant Garamond & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Inter:wght@300;400;500;600&display=swap"
+    rel="stylesheet"
+  />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            ivory: '#FAF7F2',
+            blush: '#F3EAE4',
+            charcoal: '#0F0F0F',
+            hairline: '#E8E0D8',
+            gold: '#C9A461',
+            muted: '#6B625B',
+          },
+          fontFamily: {
+            serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+            sans: ['"Inter"', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #FAF7F2;
+      color: #0F0F0F;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* Infinite Marquee Animation */
+    @keyframes marquee {
+      0% { transform: translateX(0%); }
+      100% { transform: translateX(-50%); }
+    }
+    .animate-marquee {
+      display: flex;
+      width: max-content;
+      animation: marquee 28s linear infinite;
+    }
+    .animate-marquee:hover {
+      animation-play-state: paused;
+    }
+
+    /* Slow Rotating Circular Badge */
+    @keyframes spin-slow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .animate-spin-slow {
+      animation: spin-slow 18s linear infinite;
+    }
+
+    /* Smooth Fade/Rise */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .fade-up {
+      animation: fadeUp 0.7s ease-out forwards;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #FAF7F2;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #D6CBC0;
+      border-radius: 3px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #B5A798;
+    }
+  </style>
+</head>
+<body class="bg-ivory text-charcoal antialiased selection:bg-blush selection:text-charcoal">
+
+  <!-- 1. TOP ANNOUNCEMENT BAR -->
+  <div class="bg-charcoal text-white text-[10px] sm:text-[11px] tracking-[0.2em] uppercase py-2.5 px-4 text-center font-medium">
+    BUY 2 FROM ₹1,699 <span class="mx-2 opacity-40">·</span> FREE SHIPPING OVER ₹1,499 <span class="mx-2 opacity-40">·</span> EXTRA ₹100 OFF ON UPI
+  </div>
+
+  <!-- 2. STICKY NAVIGATION HEADER -->
+  <header class="sticky top-0 z-40 bg-ivory/95 backdrop-blur-md border-b border-hairline">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between">
+      <!-- Left Nav Links (Desktop) -->
+      <nav class="hidden md:flex items-center space-x-7 text-[13px] text-muted font-normal tracking-wide">
+        <a href="#products" onclick="filterProducts('Innerwear')" class="hover:text-charcoal transition-colors">Innerwear</a>
+        <a href="#products" onclick="filterProducts('Shapewear')" class="hover:text-charcoal transition-colors">Shapewear</a>
+        <a href="#products" onclick="filterProducts('Athleisure')" class="hover:text-charcoal transition-colors">Athleisure</a>
+        <a href="#combos" class="hover:text-charcoal transition-colors">Combos</a>
+      </nav>
+
+      <!-- Mobile Menu Button -->
+      <button id="mobileMenuBtn" class="md:hidden p-2 -ml-2 text-charcoal" aria-label="Open menu">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 7.5h16.5M3.75 16.5h16.5" />
+        </svg>
+      </button>
+
+      <!-- Center Logo -->
+      <a href="#" class="flex items-center gap-2.5 group">
+        <!-- Minimalist Lotus/Leaf SVG Icon -->
+        <svg class="w-6 h-6 text-charcoal/80 group-hover:text-charcoal transition-colors" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.15">
+          <path d="M18 6C14 12 13 18 18 25C23 18 22 12 18 6Z" />
+          <path d="M18 25C12 22 8 16 10 10C13 13 15 17 18 25Z" />
+          <path d="M18 25C24 22 28 16 26 10C23 13 21 17 18 25Z" />
+          <path d="M9 28H27" stroke-linecap="round" />
+        </svg>
+        <div class="flex flex-col leading-none">
+          <span class="font-serif text-xl sm:text-2xl tracking-[0.26em] text-charcoal font-medium">LUVINA</span>
+          <span class="text-[8px] sm:text-[9px] tracking-[0.3em] uppercase text-muted mt-1 text-center">OWN YOUR GRACE</span>
+        </div>
+      </a>
+
+      <!-- Right: Shop all + Cart -->
+      <div class="flex items-center space-x-5">
+        <a href="#products" onclick="filterProducts('All')" class="hidden sm:inline-block text-[13px] text-charcoal hover:opacity-70 transition-opacity">
+          Shop all
+        </a>
+        <button id="cartOpenBtn" class="relative p-2 -mr-2 flex items-center gap-1.5 text-charcoal hover:opacity-75 transition-opacity" aria-label="Open Shopping Bag">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.4" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 10.5V6a3.75 3.75 0 1 0-7.5 0v4.5m11.356-1.993 1.263 12c.07.665-.45 1.243-1.119 1.243H4.25a1.125 1.125 0 0 1-1.12-1.243l1.264-12A1.125 1.125 0 0 1 5.513 7.5h12.974c.576 0 1.059.435 1.119 1.007ZM8.625 10.5a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm7.5 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Z" />
+          </svg>
+          <span id="cartCountBadge" class="absolute top-0.5 right-0 bg-charcoal text-white text-[9px] font-medium w-4 h-4 rounded-full flex items-center justify-center transition-transform scale-100">0</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Drawer -->
+    <div id="mobileMenu" class="hidden md:hidden border-t border-hairline bg-ivory px-6 py-4 space-y-3 text-sm">
+      <a href="#products" onclick="filterProducts('Innerwear'); toggleMobileMenu();" class="block py-1 text-charcoal">Innerwear</a>
+      <a href="#products" onclick="filterProducts('Shapewear'); toggleMobileMenu();" class="block py-1 text-charcoal">Shapewear</a>
+      <a href="#products" onclick="filterProducts('Athleisure'); toggleMobileMenu();" class="block py-1 text-charcoal">Athleisure</a>
+      <a href="#combos" onclick="toggleMobileMenu();" class="block py-1 text-charcoal">Combos</a>
+      <a href="#products" onclick="filterProducts('All'); toggleMobileMenu();" class="block py-1 text-muted">Shop all</a>
+    </div>
+  </header>
+
+  <!-- 3. SPLIT HERO SECTION -->
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-12 sm:pt-12 sm:pb-16 lg:py-16">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+      <!-- Left Column -->
+      <div class="lg:col-span-6 space-y-6 sm:space-y-7 fade-up">
+        <p class="text-[11px] tracking-[0.22em] uppercase text-muted">
+          INNERWEAR · SHAPEWEAR · ATHLEISURE · INDIA
+        </p>
+
+        <div class="space-y-1">
+          <h1 class="font-serif text-[4.5rem] sm:text-[6.2rem] lg:text-[7.2rem] leading-[0.88] tracking-[-0.02em] font-normal text-charcoal">
+            LUVINA
+          </h1>
+          <p class="font-serif italic text-[2.4rem] sm:text-[3.4rem] lg:text-[3.8rem] leading-[1.05] text-charcoal/90 font-normal">
+            Own your<br />grace.
+          </p>
+        </div>
+
+        <p class="text-muted text-[15px] sm:text-base leading-relaxed max-w-md font-light">
+          Wire-free comfort, quiet sculpting and buttery stretch, cut for Indian bodies and made for Indian summers.
+        </p>
+
+        <!-- Pill Buttons -->
+        <div class="flex flex-wrap items-center gap-3.5 pt-2">
+          <a href="#products" class="inline-flex items-center gap-2 bg-charcoal text-white px-7 py-3.5 rounded-full text-sm font-medium hover:bg-charcoal/85 transition-all shadow-sm">
+            Shop the edit <span aria-hidden="true">→</span>
+          </a>
+          <a href="#combos" class="inline-flex items-center gap-2 bg-transparent text-charcoal border border-charcoal/25 px-7 py-3.5 rounded-full text-sm font-medium hover:border-charcoal transition-all">
+            Buy 2 · ₹1,699
+          </a>
+        </div>
+
+        <!-- Trust Strip -->
+        <div class="pt-6 border-t border-hairline grid grid-cols-2 sm:grid-cols-4 gap-4 text-[12px] text-muted">
+          <div class="flex items-center gap-2">
+            <svg class="w-4 h-4 shrink-0 text-charcoal/70" fill="none" stroke="currentColor" stroke-width="1.3" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 7.5l-9-5.25L3 7.5m18 0l-9 5.25m9-5.25v9l-9 5.25M3 7.5l9 5.25M3 7.5v9l9 5.25m0-9v9" />
+            </svg>
+            <span>Discreet packaging</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <svg class="w-4 h-4 shrink-0 text-charcoal/70" fill="none" stroke="currentColor" stroke-width="1.3" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904 9 18.75l-.813-2.846a4.5 4.5 0 0 0-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 0 0 3.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 0 0 3.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 0 0-3.09 3.09Z" />
+            </svg>
+            <span>Soft, breathable fabric</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <svg class="w-4 h-4 shrink-0 text-charcoal/70" fill="none" stroke="currentColor" stroke-width="1.3" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0 3.181 3.183a8.25 8.25 0 0 0 13.803-3.7M4.031 9.865a8.25 8.25 0 0 1 13.803-3.7l3.181 3.182" />
+            </svg>
+            <span>Free size exchange</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <svg class="w-4 h-4 shrink-0 text-charcoal/70" fill="none" stroke="currentColor" stroke-width="1.3" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9.568 3H5.25A2.25 2.25 0 0 0 3 5.25v4.318c0 .597.237 1.17.659 1.591l9.581 9.581c.699.699 1.78.872 2.607.33a18.095 18.095 0 0 0 5.223-5.223c.542-.827.369-1.908-.33-2.607L11.16 3.66A2.25 2.25 0 0 0 9.568 3Z" />
+            </svg>
+            <span>₹100 off on UPI</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: Editorial Image + Rotating Circular Badge -->
+      <div class="lg:col-span-6 relative">
+        <div class="relative rounded-2xl overflow-hidden aspect-[4/5] sm:aspect-[5/6] bg-blush shadow-sm border border-hairline">
+          <img
+            src="https://images.unsplash.com/photo-1515372039744-b8f02a3ae446?auto=format&fit=crop&w=1000&q=80"
+            onerror="this.src='https://placehold.co/800x1000/F3EAE4/6B625B?text=LUVINA+Editorial'"
+            alt="LUVINA minimalist ivory loungewear editorial"
+            class="w-full h-full object-cover object-top hover:scale-105 transition-transform duration-700"
+          />
+          <div class="absolute inset-0 bg-gradient-to-t from-charcoal/15 via-transparent to-transparent pointer-events-none"></div>
+        </div>
+
+        <!-- Rotating Circular Badge -->
+        <div class="absolute -bottom-5 -left-4 sm:-left-8 w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-ivory/90 backdrop-blur border border-hairline shadow-md flex items-center justify-center">
+          <svg class="w-full h-full animate-spin-slow p-1" viewBox="0 0 120 120">
+            <defs>
+              <path id="circlePath" d="M 60, 60 m -42, 0 a 42,42 0 1,1 84,0 a 42,42 0 1,1 -84,0" />
+            </defs>
+            <text fill="#0F0F0F" font-size="9.5" font-weight="500" letter-spacing="2.8" class="uppercase font-sans">
+              <textPath href="#circlePath" startOffset="0%">
+                FREE SHIPPING OVER ₹1,499 ·
+              </textPath>
+            </text>
+          </svg>
+          <span class="absolute text-charcoal/80 text-xs font-serif italic">India</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. INFINITE SCROLLING MARQUEE STRIP -->
+  <div class="bg-charcoal text-white py-3.5 overflow-hidden border-y border-white/10">
+    <div class="animate-marquee font-serif text-lg sm:text-xl tracking-wide font-light italic">
+      <span class="mx-6">Discreet packaging</span><span class="opacity-40">·</span>
+      <span class="mx-6">Free size exchange</span><span class="opacity-40">·</span>
+      <span class="mx-6">Made for Indian summers</span><span class="opacity-40">·</span>
+      <span class="mx-6">Buy 2 · save more</span><span class="opacity-40">·</span>
+      <span class="mx-6">Seamless fit</span><span class="opacity-40">·</span>
+      <!-- Duplicate for seamless loop -->
+      <span class="mx-6">Discreet packaging</span><span class="opacity-40">·</span>
+      <span class="mx-6">Free size exchange</span><span class="opacity-40">·</span>
+      <span class="mx-6">Made for Indian summers</span><span class="opacity-40">·</span>
+      <span class="mx-6">Buy 2 · save more</span><span class="opacity-40">·</span>
+      <span class="mx-6">Seamless fit</span><span class="opacity-40">·</span>
+    </div>
+  </div>
+
+  <!-- 5. "THE FIRST FOUR." PRODUCT GRID -->
+  <section id="products" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24">
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10 pb-8 border-b border-hairline">
+      <div>
+        <h2 class="font-serif text-5xl sm:text-6xl leading-none font-normal text-charcoal">
+          The first<br /><span class="italic">four.</span>
+        </h2>
+      </div>
+      <div class="max-w-sm space-y-5">
+        <p class="text-muted text-sm leading-relaxed">
+          Four pieces to start with. Each one is built to be worn every day, and each one costs less in a pair.
+        </p>
+        <!-- Category Filter Tabs -->
+        <div class="flex flex-wrap gap-2" id="filterTabs">
+          <button onclick="filterProducts('All')" data-cat="All" class="filter-tab px-4 py-1.5 rounded-full text-xs font-medium bg-charcoal text-white border border-charcoal transition-all">All</button>
+          <button onclick="filterProducts('Innerwear')" data-cat="Innerwear" class="filter-tab px-4 py-1.5 rounded-full text-xs font-medium bg-transparent text-muted border border-hairline hover:border-charcoal transition-all">Innerwear</button>
+          <button onclick="filterProducts('Shapewear')" data-cat="Shapewear" class="filter-tab px-4 py-1.5 rounded-full text-xs font-medium bg-transparent text-muted border border-hairline hover:border-charcoal transition-all">Shapewear</button>
+          <button onclick="filterProducts('Athleisure')" data-cat="Athleisure" class="filter-tab px-4 py-1.5 rounded-full text-xs font-medium bg-transparent text-muted border border-hairline hover:border-charcoal transition-all">Athleisure</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Product Cards Container -->
+    <div id="productGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-7">
+      <!-- Rendered dynamically by JS -->
+    </div>
+  </section>
+
+  <!-- 6. DARK "COMBO OFFERS" SECTION -->
+  <section id="combos" class="bg-charcoal text-ivory py-16 sm:py-24">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="mb-12">
+        <p class="text-[11px] tracking-[0.22em] uppercase text-white/50 mb-3">COMBO OFFERS</p>
+        <h2 class="font-serif text-5xl sm:text-6xl lg:text-7xl leading-[0.95] font-normal">
+          Two is the<br /><span class="italic text-white/90">new one.</span>
+        </h2>
+      </div>
+
+      <!-- Combo Cards Grid -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
+        <!-- Combo 1 -->
+        <div class="border border-white/15 rounded-2xl p-6 sm:p-7 flex flex-col justify-between bg-white/[0.02] hover:bg-white/[0.05] transition-colors">
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <span class="text-[10px] tracking-[0.2em] uppercase text-gold border border-gold/40 px-2.5 py-1 rounded-full">Save ₹299</span>
+              <span class="text-xs text-white/40 line-through">₹1,998</span>
+            </div>
+            <h3 class="font-serif text-2xl sm:text-3xl mb-2">Everyday Comfort Duo</h3>
+            <p class="text-sm text-white/60 leading-relaxed mb-6">
+              2 × Seamless Wire-Free Bras in your choice of everyday neutrals.
+            </p>
+          </div>
+          <div class="flex items-center justify-between pt-4 border-t border-white/10">
+            <span class="font-serif text-2xl">₹1,699</span>
+            <button onclick="addComboToCart('combo-1', 'Everyday Comfort Duo', 1699, 'https://images.unsplash.com/photo-1583846783214-7229a91b20ed?auto=format&fit=crop&w=600&q=80')" class="bg-ivory text-charcoal px-5 py-2.5 rounded-full text-xs font-medium hover:bg-white transition-colors">
+              Add Combo
+            </button>
+          </div>
+        </div>
+
+        <!-- Combo 2 -->
+        <div class="border border-white/15 rounded-2xl p-6 sm:p-7 flex flex-col justify-between bg-white/[0.02] hover:bg-white/[0.05] transition-colors">
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <span class="text-[10px] tracking-[0.2em] uppercase text-gold border border-gold/40 px-2.5 py-1 rounded-full">Save ₹799</span>
+              <span class="text-xs text-white/40 line-through">₹2,798</span>
+            </div>
+            <h3 class="font-serif text-2xl sm:text-3xl mb-2">Sculpt &amp; Move Combo</h3>
+            <p class="text-sm text-white/60 leading-relaxed mb-6">
+              High-Waist Sculpting Brief + Buttery Stretch Yoga Set.
+            </p>
+          </div>
+          <div class="flex items-center justify-between pt-4 border-t border-white/10">
+            <span class="font-serif text-2xl">₹1,999</span>
+            <button onclick="addComboToCart('combo-2', 'Sculpt & Move Combo', 1999, 'https://images.unsplash.com/photo-1518611012118-696072aa579a?auto=format&fit=crop&w=600&q=80')" class="bg-ivory text-charcoal px-5 py-2.5 rounded-full text-xs font-medium hover:bg-white transition-colors">
+              Add Combo
+            </button>
+          </div>
+        </div>
+
+        <!-- Combo 3 -->
+        <div class="border border-white/15 rounded-2xl p-6 sm:p-7 flex flex-col justify-between bg-white/[0.02] hover:bg-white/[0.05] transition-colors">
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <span class="text-[10px] tracking-[0.2em] uppercase text-gold border border-gold/40 px-2.5 py-1 rounded-full">Save ₹299</span>
+              <span class="text-xs text-white/40 line-through">₹2,498</span>
+            </div>
+            <h3 class="font-serif text-2xl sm:text-3xl mb-2">Sleep &amp; Lounge Pair</h3>
+            <p class="text-sm text-white/60 leading-relaxed mb-6">
+              Lace-Trim Satin Camisole Set + Seamless Wire-Free Bra.
+            </p>
+          </div>
+          <div class="flex items-center justify-between pt-4 border-t border-white/10">
+            <span class="font-serif text-2xl">₹2,199</span>
+            <button onclick="addComboToCart('combo-3', 'Sleep & Lounge Pair', 2199, 'https://images.unsplash.com/photo-1515372039744-b8f02a3ae446?auto=format&fit=crop&w=600&q=80')" class="bg-ivory text-charcoal px-5 py-2.5 rounded-full text-xs font-medium hover:bg-white transition-colors">
+              Add Combo
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Outlined UPI Banner -->
+      <div class="border border-white/20 rounded-xl px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-sm">
+        <p class="font-medium text-white">Paying by UPI? Take another ₹100 off, instantly.</p>
+        <p class="text-white/50 text-xs tracking-wide">GPay · PhonePe · Paytm · Cards · Netbanking</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. EDITORIAL FEATURE GRID -->
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24">
+    <div class="grid grid-cols-1 md:grid-cols-2 rounded-2xl overflow-hidden border border-hairline">
+      <!-- Block 1: Text (Blush) -->
+      <div class="bg-blush p-8 sm:p-14 flex flex-col justify-center order-1">
+        <p class="text-[10px] tracking-[0.22em] uppercase text-muted mb-3">01 · PACKAGING</p>
+        <h3 class="font-serif text-3xl sm:text-4xl text-charcoal mb-4">Discreet packaging</h3>
+        <p class="text-muted text-sm sm:text-base leading-relaxed max-w-sm">
+          A plain outer box with no product names on it. The pouch inside is frosted and reusable.
+        </p>
+      </div>
+      <!-- Block 1: Image -->
+      <div class="aspect-[4/3] md:aspect-auto md:h-[380px] bg-ivory overflow-hidden order-2">
+        <img
+          src="https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?auto=format&fit=crop&w=900&q=80"
+          onerror="this.src='https://placehold.co/800x600/E8E0D8/6B625B?text=Discreet+Box'"
+          alt="Minimalist discreet beige packaging box"
+          class="w-full h-full object-cover"
+        />
+      </div>
+
+      <!-- Block 2: Image -->
+      <div class="aspect-[4/3] md:aspect-auto md:h-[380px] bg-ivory overflow-hidden order-4 md:order-3">
+        <img
+          src="https://images.unsplash.com/photo-1558769132-cb1aea458c5e?auto=format&fit=crop&w=900&q=80"
+          onerror="this.src='https://placehold.co/800x600/F3EAE4/6B625B?text=Soft+Fabric'"
+          alt="Soft breathable fabric texture"
+          class="w-full h-full object-cover"
+        />
+      </div>
+      <!-- Block 2: Text (Ivory) -->
+      <div class="bg-ivory p-8 sm:p-14 flex flex-col justify-center order-3 md:order-4">
+        <p class="text-[10px] tracking-[0.22em] uppercase text-muted mb-3">02 · MATERIAL</p>
+        <h3 class="font-serif text-3xl sm:text-4xl text-charcoal mb-4">Soft, breathable fabric</h3>
+        <p class="text-muted text-sm sm:text-base leading-relaxed max-w-sm">
+          Lightweight, moisture-wicking blends chosen specifically for Indian humidity and all-day wear.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8. "WORN BY YOU." SOCIAL / VIDEO SHOWCASE & REVIEWS -->
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-20 sm:pb-28">
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+      <h2 class="font-serif text-5xl sm:text-6xl font-normal text-charcoal">
+        Worn by <span class="italic">you.</span>
+      </h2>
+      <p class="text-muted text-sm max-w-sm leading-relaxed">
+        Customer reviews and reels. Tap any card to preview the 15-second try-on and stretch test.
+      </p>
+    </div>
+
+    <!-- 4 Vertical 9:16 Video Cards -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 mb-14">
+      <!-- Reel 1 -->
+      <div onclick="openVideoModal('15-sec stretch test', 'Buttery 4-way stretch fabric that moves with your body and springs right back.', 'https://images.unsplash.com/photo-1518611012118-696072aa579a?auto=format&fit=crop&w=700&q=80')" class="group cursor-pointer space-y-2.5">
+        <div class="relative rounded-2xl overflow-hidden aspect-[9/14] bg-blush border border-hairline">
+          <img src="https://images.unsplash.com/photo-1518611012118-696072aa579a?auto=format&fit=crop&w=700&q=80" alt="15-sec stretch test" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+          <div class="absolute inset-0 bg-charcoal/15 group-hover:bg-charcoal/25 transition-colors flex items-center justify-center">
+            <div class="w-12 h-12 rounded-full bg-white/85 backdrop-blur flex items-center justify-center text-charcoal shadow-sm group-hover:scale-110 transition-transform">
+              <svg class="w-4 h-4 ml-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+            </div>
+          </div>
+          <span class="absolute top-3 left-3 bg-charcoal/70 text-white text-[10px] px-2 py-0.5 rounded-full backdrop-blur">0:15</span>
+        </div>
+        <p class="text-sm font-medium text-charcoal">15-sec stretch test</p>
+      </div>
+
+      <!-- Reel 2 -->
+      <div onclick="openVideoModal('Squat-proof check', 'Zero sheerness, high-waist hold, and total comfort through deep squats.', 'https://images.unsplash.com/photo-1506126613408-eca07ce68773?auto=format&fit=crop&w=700&q=80')" class="group cursor-pointer space-y-2.5">
+        <div class="relative rounded-2xl overflow-hidden aspect-[9/14] bg-blush border border-hairline">
+          <img src="https://images.unsplash.com/photo-1506126613408-eca07ce68773?auto=format&fit=crop&w=700&q=80" alt="Squat-proof check" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+          <div class="absolute inset-0 bg-charcoal/15 group-hover:bg-charcoal/25 transition-colors flex items-center justify-center">
+            <div class="w-12 h-12 rounded-full bg-white/85 backdrop-blur flex items-center justify-center text-charcoal shadow-sm group-hover:scale-110 transition-transform">
+              <svg class="w-4 h-4 ml-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+            </div>
+          </div>
+          <span class="absolute top-3 left-3 bg-charcoal/70 text-white text-[10px] px-2 py-0.5 rounded-full backdrop-blur">0:15</span>
+        </div>
+        <p class="text-sm font-medium text-charcoal">Squat-proof check</p>
+      </div>
+
+      <!-- Reel 3 -->
+      <div onclick="openVideoModal('Fabric close-up', 'Featherlight breathable modal & satin weave crafted for humid Indian summers.', 'https://images.unsplash.com/photo-1558769132-cb1aea458c5e?auto=format&fit=crop&w=700&q=80')" class="group cursor-pointer space-y-2.5">
+        <div class="relative rounded-2xl overflow-hidden aspect-[9/14] bg-blush border border-hairline">
+          <img src="https://images.unsplash.com/photo-1558769132-cb1aea458c5e?auto=format&fit=crop&w=700&q=80" alt="Fabric close-up" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+          <div class="absolute inset-0 bg-charcoal/15 group-hover:bg-charcoal/25 transition-colors flex items-center justify-center">
+            <div class="w-12 h-12 rounded-full bg-white/85 backdrop-blur flex items-center justify-center text-charcoal shadow-sm group-hover:scale-110 transition-transform">
+              <svg class="w-4 h-4 ml-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+            </div>
+          </div>
+          <span class="absolute top-3 left-3 bg-charcoal/70 text-white text-[10px] px-2 py-0.5 rounded-full backdrop-blur">0:15</span>
+        </div>
+        <p class="text-sm font-medium text-charcoal">Fabric close-up</p>
+      </div>
+
+      <!-- Reel 4 -->
+      <div onclick="openVideoModal('Sculpt try-on', 'Quiet everyday smoothing under fitted kurtas, sarees, and linen dresses.', 'https://images.unsplash.com/photo-1515372039744-b8f02a3ae446?auto=format&fit=crop&w=700&q=80')" class="group cursor-pointer space-y-2.5">
+        <div class="relative rounded-2xl overflow-hidden aspect-[9/14] bg-blush border border-hairline">
+          <img src="https://images.unsplash.com/photo-1515372039744-b8f02a3ae446?auto=format&fit=crop&w=700&q=80" alt="Sculpt try-on" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+          <div class="absolute inset-0 bg-charcoal/15 group-hover:bg-charcoal/25 transition-colors flex items-center justify-center">
+            <div class="w-12 h-12 rounded-full bg-white/85 backdrop-blur flex items-center justify-center text-charcoal shadow-sm group-hover:scale-110 transition-transform">
+              <svg class="w-4 h-4 ml-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+            </div>
+          </div>
+          <span class="absolute top-3 left-3 bg-charcoal/70 text-white text-[10px] px-2 py-0.5 rounded-full backdrop-blur">0:15</span>
+        </div>
+        <p class="text-sm font-medium text-charcoal">Sculpt try-on</p>
+      </div>
+    </div>
+
+    <!-- 3 Customer Review Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div class="bg-blush/50 border border-hairline rounded-2xl p-6 sm:p-7 space-y-4">
+        <div class="text-gold text-sm tracking-widest">★★★★★</div>
+        <p class="font-serif italic text-xl leading-snug text-charcoal">
+          “Finally a wire-free bra that actually feels breathable through Mumbai humidity and disappears under T-shirts.”
+        </p>
+        <p class="text-xs text-muted">Sample review</p>
+      </div>
+
+      <div class="bg-blush/50 border border-hairline rounded-2xl p-6 sm:p-7 space-y-4">
+        <div class="text-gold text-sm tracking-widest">★★★★★</div>
+        <p class="font-serif italic text-xl leading-snug text-charcoal">
+          “The High-Waist Sculpting Brief never rolls down. Discreet packaging arrived in two days—so thoughtful.”
+        </p>
+        <p class="text-xs text-muted">Sample review</p>
+      </div>
+
+      <div class="bg-blush/50 border border-hairline rounded-2xl p-6 sm:p-7 space-y-4">
+        <div class="text-gold text-sm tracking-widest">★★★★★</div>
+        <p class="font-serif italic text-xl leading-snug text-charcoal">
+          “Ordered the Everyday Comfort Duo with UPI discount. Easily the softest innerwear in my drawer right now.”
+        </p>
+        <p class="text-xs text-muted">Sample review</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 9. FOOTER -->
+  <footer class="relative bg-charcoal text-ivory overflow-hidden pt-16 sm:pt-20 pb-8 border-t border-white/10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-10 pb-16">
+        <!-- Left Brand -->
+        <div class="md:col-span-5 space-y-4">
+          <div class="flex items-center gap-2.5">
+            <svg class="w-6 h-6 text-white/80" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.15">
+              <path d="M18 6C14 12 13 18 18 25C23 18 22 12 18 6Z" />
+              <path d="M18 25C12 22 8 16 10 10C13 13 15 17 18 25Z" />
+              <path d="M18 25C24 22 28 16 26 10C23 13 21 17 18 25Z" />
+              <path d="M9 28H27" stroke-linecap="round" />
+            </svg>
+            <div class="flex flex-col leading-none">
+              <span class="font-serif text-xl tracking-[0.26em] text-white font-medium">LUVINA</span>
+              <span class="text-[8px] tracking-[0.3em] uppercase text-white/50 mt-1">OWN YOUR GRACE</span>
+            </div>
+          </div>
+          <p class="text-sm text-white/60 leading-relaxed max-w-sm">
+            Seamless innerwear, sculpting shapewear and buttery athleisure, designed for Indian bodies and Indian weather. Shipped discreetly, everywhere in India.
+          </p>
+        </div>
+
+        <!-- Middle: SHOP -->
+        <div class="md:col-span-3 space-y-3">
+          <p class="text-[11px] tracking-[0.2em] uppercase text-white/40 mb-4">SHOP</p>
+          <a href="#products" onclick="filterProducts('Innerwear')" class="block text-sm text-white/80 hover:text-white transition-colors">Innerwear</a>
+          <a href="#products" onclick="filterProducts('Shapewear')" class="block text-sm text-white/80 hover:text-white transition-colors">Shapewear</a>
+          <a href="#products" onclick="filterProducts('Athleisure')" class="block text-sm text-white/80 hover:text-white transition-colors">Athleisure</a>
+        </div>
+
+        <!-- Right: CARE & POLICIES -->
+        <div class="md:col-span-4 space-y-3">
+          <p class="text-[11px] tracking-[0.2em] uppercase text-white/40 mb-4">CARE &amp; POLICIES</p>
+          <a href="#" onclick="showToast('Shipping: Free over ₹1,499 · Discreet 2–4 day delivery across India.'); return false;" class="block text-sm text-white/80 hover:text-white transition-colors">Shipping Policy</a>
+          <a href="#" onclick="showToast('Free 7-day size exchange on all unworn pieces.'); return false;" class="block text-sm text-white/80 hover:text-white transition-colors">Refund &amp; Size Exchange</a>
+          <a href="#" onclick="showToast('Your privacy is protected with 100% discreet billing & packaging.'); return false;" class="block text-sm text-white/80 hover:text-white transition-colors">Privacy Policy</a>
+          <a href="#" onclick="showToast('Terms of Service © 2026 LUVINA India.'); return false;" class="block text-sm text-white/80 hover:text-white transition-colors">Terms of Service</a>
+        </div>
+      </div>
+
+      <!-- Bottom Bar -->
+      <div class="flex flex-col sm:flex-row items-center justify-between gap-2 pt-8 border-t border-white/10 text-xs text-white/45">
+        <p>© 2026 LUVINA. All rights reserved.</p>
+        <a href="#" onclick="showToast('Store admin portal is restricted.'); return false;" class="hover:text-white transition-colors">Store admin</a>
+      </div>
+    </div>
+
+    <!-- Giant Low-Opacity Background Watermark -->
+    <div class="pointer-events-none select-none font-serif text-[20vw] leading-none text-white/[0.03] tracking-[0.12em] text-center -mb-8 sm:-mb-14 mt-4">
+      LUVINA
+    </div>
+  </footer>
+
+  <!-- 10. SLIDE-OUT SHOPPING BAG DRAWER -->
+  <div id="cartOverlay" class="fixed inset-0 bg-charcoal/40 backdrop-blur-xs z-50 hidden transition-opacity"></div>
+  <aside id="cartDrawer" class="fixed top-0 right-0 h-full w-full max-w-md bg-ivory z-50 shadow-2xl transform translate-x-full transition-transform duration-300 flex flex-col border-l border-hairline">
+    <!-- Drawer Header -->
+    <div class="px-6 py-5 border-b border-hairline flex items-center justify-between">
+      <h3 class="font-serif text-2xl text-charcoal">Your Bag</h3>
+      <button id="cartCloseBtn" class="p-2 text-muted hover:text-charcoal" aria-label="Close Bag">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- Free Shipping Progress Bar -->
+    <div class="px-6 py-3 bg-blush/60 border-b border-hairline">
+      <p id="shippingProgressText" class="text-xs text-charcoal mb-2">Add ₹1,499 more for free discreet shipping.</p>
+      <div class="w-full h-1.5 bg-hairline rounded-full overflow-hidden">
+        <div id="shippingProgressBar" class="h-full bg-charcoal transition-all duration-300" style="width: 0%"></div>
+      </div>
+    </div>
+
+    <!-- Cart Items -->
+    <div id="cartItemsContainer" class="flex-1 overflow-y-auto px-6 py-5 space-y-5">
+      <!-- Dynamic items -->
+    </div>
+
+    <!-- Cart Footer -->
+    <div class="px-6 py-5 border-t border-hairline bg-ivory space-y-4">
+      <!-- UPI Discount Toggle -->
+      <label class="flex items-center justify-between gap-3 p-3 rounded-xl bg-blush/70 border border-hairline cursor-pointer">
+        <div class="flex items-center gap-2.5">
+          <input type="checkbox" id="upiDiscountToggle" onchange="renderCart()" class="w-4 h-4 accent-charcoal rounded" />
+          <span class="text-xs font-medium text-charcoal">Apply extra ₹100 off (UPI Payment)</span>
+        </div>
+        <span class="text-xs text-muted">−₹100</span>
+      </label>
+
+      <div class="space-y-1.5 text-sm">
+        <div class="flex justify-between text-muted">
+          <span>Subtotal</span>
+          <span id="cartSubtotal">₹0</span>
+        </div>
+        <div id="upiDiscountRow" class="hidden justify-between text-charcoal font-medium">
+          <span>UPI Instant Discount</span>
+          <span>−₹100</span>
+        </div>
+        <div class="flex justify-between text-charcoal font-medium text-base pt-2 border-t border-hairline">
+          <span>Total</span>
+          <span id="cartTotal">₹0</span>
+        </div>
+      </div>
+
+      <button id="checkoutBtn" onclick="handleCheckout()" class="w-full bg-charcoal text-white py-3.5 rounded-full text-sm font-medium hover:bg-charcoal/90 transition-colors disabled:opacity-40">
+        Proceed to Checkout
+      </button>
+    </div>
+  </aside>
+
+  <!-- VIDEO PREVIEW MODAL -->
+  <div id="videoModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-charcoal/70 backdrop-blur-sm p-4">
+    <div class="bg-ivory rounded-2xl max-w-sm w-full overflow-hidden shadow-2xl border border-hairline relative">
+      <button onclick="closeVideoModal()" class="absolute top-3 right-3 z-10 w-8 h-8 rounded-full bg-white/90 text-charcoal flex items-center justify-center shadow hover:bg-white">
+        ✕
+      </button>
+      <div class="aspect-[9/14] bg-charcoal relative overflow-hidden">
+        <img id="videoModalImg" src="" alt="" class="w-full h-full object-cover opacity-90" />
+        <div class="absolute inset-0 bg-gradient-to-t from-charcoal/80 via-transparent to-transparent flex flex-col justify-end p-5 text-white">
+          <span class="text-[10px] tracking-[0.2em] uppercase text-white/70 mb-1">0:15 PREVIEW</span>
+          <h4 id="videoModalTitle" class="font-serif text-2xl mb-1"></h4>
+          <p id="videoModalDesc" class="text-xs text-white/80 leading-relaxed"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CHECKOUT CONFIRMATION MODAL -->
+  <div id="checkoutModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-charcoal/60 backdrop-blur-sm p-4">
+    <div class="bg-ivory rounded-2xl max-w-md w-full p-8 text-center border border-hairline shadow-2xl space-y-4">
+      <div class="w-12 h-12 rounded-full bg-blush mx-auto flex items-center justify-center text-charcoal text-xl">✓</div>
+      <h3 class="font-serif text-3xl text-charcoal">Checkout preview</h3>
+      <p class="text-sm text-muted leading-relaxed">
+        Online payment is not connected yet, so no order was placed and nothing was charged.
+      </p>
+      <p id="checkoutSummaryText" class="text-sm font-medium text-charcoal bg-blush/60 py-2.5 px-4 rounded-xl"></p>
+      <button onclick="closeCheckoutModal()" class="mt-2 bg-charcoal text-white px-7 py-3 rounded-full text-sm font-medium hover:bg-charcoal/90 transition-colors">
+        Continue Shopping
+      </button>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-charcoal text-white text-xs px-5 py-3 rounded-full shadow-lg opacity-0 pointer-events-none transition-all duration-300"></div>
+
+  <!-- APPLICATION SCRIPT -->
+  <script>
+    const PRODUCTS = [
+      {
+        id: 'p1',
+        name: 'Seamless Wire-Free Bra',
+        category: 'Innerwear',
+        badge: 'Bestseller',
+        note: 'Second-skin modal blend, zero lines under kurtas & tees.',
+        price: 999,
+        pairText: 'or ₹1,699 for 2',
+        img: 'https://images.unsplash.com/photo-1583846783214-7229a91b20ed?auto=format&fit=crop&w=700&q=80',
+        selectedSize: 'M',
+      },
+      {
+        id: 'p2',
+        name: 'High-Waist Sculpting Brief',
+        category: 'Shapewear',
+        badge: 'Wire-free',
+        note: 'Quiet smoothing with anti-roll silicone waistband.',
+        price: 899,
+        pairText: 'or ₹1,699 for 2',
+        img: 'https://images.unsplash.com/photo-1506126613408-eca07ce68773?auto=format&fit=crop&w=700&q=80',
+        selectedSize: 'M',
+      },
+      {
+        id: 'p3',
+        name: 'Buttery Stretch Yoga Set',
+        category: 'Athleisure',
+        badge: 'Squat-proof',
+        note: '4-way breathable stretch made for studio & summer heat.',
+        price: 1899,
+        pairText: 'Free shipping eligible',
+        img: 'https://images.unsplash.com/photo-1518611012118-696072aa579a?auto=format&fit=crop&w=700&q=80',
+        selectedSize: 'M',
+      },
+      {
+        id: 'p4',
+        name: 'Lace-Trim Satin Camisole Set',
+        category: 'Innerwear',
+        badge: 'New arrival',
+        note: 'Cool, fluid drape for effortless lounge & sleep.',
+        price: 1499,
+        pairText: 'or ₹1,699 combo',
+        img: 'https://images.unsplash.com/photo-1515372039744-b8f02a3ae446?auto=format&fit=crop&w=700&q=80',
+        selectedSize: 'M',
+      },
+    ];
+
+    const SIZES = ['XS', 'S', 'M', 'L', 'XL'];
+    let currentCategory = 'All';
+    let cart = [];
+
+    // Render Product Grid
+    function renderProducts() {
+      const grid = document.getElementById('productGrid');
+      const filtered = currentCategory === 'All'
+        ? PRODUCTS
+        : PRODUCTS.filter(p => p.category === currentCategory);
+
+      grid.innerHTML = filtered.map(p => `
+        <article class="group flex flex-col justify-between bg-ivory border border-hairline rounded-2xl overflow-hidden hover:shadow-md transition-all duration-300">
+          <div>
+            <div class="relative aspect-[4/5] bg-blush overflow-hidden">
+              <img src="${p.img}" onerror="this.src='https://placehold.co/600x750/F3EAE4/6B625B?text=LUVINA'" alt="${p.name}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+              <span class="absolute top-3 left-3 bg-ivory/90 backdrop-blur text-charcoal text-[10px] tracking-[0.12em] uppercase px-2.5 py-1 rounded-full border border-hairline">${p.badge}</span>
+            </div>
+            <div class="p-5 space-y-2">
+              <div class="flex items-start justify-between gap-2">
+                <h3 class="font-serif text-2xl leading-tight text-charcoal">${p.name}</h3>
+              </div>
+              <p class="text-xs text-muted leading-relaxed">${p.note}</p>
+              <div class="flex items-baseline gap-2 pt-1">
+                <span class="text-base font-medium text-charcoal">₹${p.price.toLocaleString('en-IN')}</span>
+                <span class="text-[11px] text-muted">${p.pairText}</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="px-5 pb-5 space-y-3">
+            <!-- Size Pills -->
+            <div class="flex items-center gap-1.5">
+              ${SIZES.map(sz => `
+                <button
+                  onclick="selectSize('${p.id}', '${sz}')"
+                  class="flex-1 py-1.5 text-[11px] rounded-lg border transition-colors ${p.selectedSize === sz ? 'bg-charcoal text-white border-charcoal' : 'bg-transparent text-muted border-hairline hover:border-charcoal'}"
+                >${sz}</button>
+              `).join('')}
+            </div>
+
+            <button
+              onclick="addToCart('${p.id}')"
+              class="w-full bg-charcoal text-white py-3 rounded-full text-xs font-medium tracking-wide hover:bg-charcoal/85 transition-colors"
+            >
+              Add to Bag
+            </button>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    function filterProducts(cat) {
+      currentCategory = cat;
+      document.querySelectorAll('.filter-tab').forEach(btn => {
+        if (btn.dataset.cat === cat) {
+          btn.className = 'filter-tab px-4 py-1.5 rounded-full text-xs font-medium bg-charcoal text-white border border-charcoal transition-all';
+        } else {
+          btn.className = 'filter-tab px-4 py-1.5 rounded-full text-xs font-medium bg-transparent text-muted border border-hairline hover:border-charcoal transition-all';
+        }
+      });
+      renderProducts();
+    }
+
+    function selectSize(productId, size) {
+      const product = PRODUCTS.find(p => p.id === productId);
+      if (product) {
+        product.selectedSize = size;
+        renderProducts();
+      }
+    }
+
+    function addToCart(productId) {
+      const product = PRODUCTS.find(p => p.id === productId);
+      if (!product) return;
+      const key = `${product.id}-${product.selectedSize}`;
+      const existing = cart.find(item => item.key === key);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        cart.push({
+          key,
+          name: product.name,
+          size: product.selectedSize,
+          price: product.price,
+          img: product.img,
+          qty: 1,
+        });
+      }
+      renderCart();
+      openCart();
+      showToast(`${product.name} (${product.selectedSize}) added to bag.`);
+    }
+
+    function addComboToCart(id, name, price, img) {
+      const existing = cart.find(item => item.key === id);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        cart.push({ key: id, name, size: 'Combo', price, img, qty: 1 });
+      }
+      renderCart();
+      openCart();
+      showToast(`${name} added to bag.`);
+    }
+
+    function updateQty(key, delta) {
+      const item = cart.find(i => i.key === key);
+      if (!item) return;
+      item.qty += delta;
+      if (item.qty <= 0) {
+        cart = cart.filter(i => i.key !== key);
+      }
+      renderCart();
+    }
+
+    function renderCart() {
+      const container = document.getElementById('cartItemsContainer');
+      const badge = document.getElementById('cartCountBadge');
+      const subtotalEl = document.getElementById('cartSubtotal');
+      const totalEl = document.getElementById('cartTotal');
+      const upiToggle = document.getElementById('upiDiscountToggle');
+      const upiRow = document.getElementById('upiDiscountRow');
+      const checkoutBtn = document.getElementById('checkoutBtn');
+
+      const totalQty = cart.reduce((sum, i) => sum + i.qty, 0);
+      const subtotal = cart.reduce((sum, i) => sum + i.price * i.qty, 0);
+      const upiDiscount = (upiToggle.checked && subtotal > 0) ? 100 : 0;
+      const finalTotal = Math.max(0, subtotal - upiDiscount);
+
+      badge.textContent = totalQty;
+      subtotalEl.textContent = `₹${subtotal.toLocaleString('en-IN')}`;
+      totalEl.textContent = `₹${finalTotal.toLocaleString('en-IN')}`;
+      checkoutBtn.disabled = cart.length === 0;
+
+      if (upiDiscount > 0) {
+        upiRow.classList.remove('hidden');
+        upiRow.classList.add('flex');
+      } else {
+        upiRow.classList.add('hidden');
+        upiRow.classList.remove('flex');
+      }
+
+      // Free Shipping Progress (threshold ₹1,499)
+      const threshold = 1499;
+      const pct = Math.min(100, (subtotal / threshold) * 100);
+      document.getElementById('shippingProgressBar').style.width = `${pct}%`;
+      const progressText = document.getElementById('shippingProgressText');
+      if (subtotal >= threshold) {
+        progressText.textContent = 'You’ve unlocked free discreet shipping across India!';
+      } else {
+        progressText.textContent = `Add ₹${(threshold - subtotal).toLocaleString('en-IN')} more for free discreet shipping.`;
+      }
+
+      if (cart.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-16 space-y-2">
+            <p class="font-serif text-2xl text-charcoal">Your bag is empty</p>
+            <p class="text-xs text-muted">Explore our wire-free essentials to get started.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = cart.map(item => `
+        <div class="flex gap-4 pb-5 border-b border-hairline">
+          <img src="${item.img}" alt="${item.name}" class="w-18 h-24 w-[72px] object-cover rounded-xl bg-blush border border-hairline shrink-0" />
+          <div class="flex-1 flex flex-col justify-between">
+            <div>
+              <h4 class="font-serif text-lg leading-tight text-charcoal">${item.name}</h4>
+              <p class="text-xs text-muted mt-0.5">Size: ${item.size}</p>
+            </div>
+            <div class="flex items-center justify-between mt-3">
+              <div class="inline-flex items-center border border-hairline rounded-full px-2 py-0.5 gap-3 text-xs">
+                <button onclick="updateQty('${item.key}', -1)" class="px-1 text-muted hover:text-charcoal">−</button>
+                <span>${item.qty}</span>
+                <button onclick="updateQty('${item.key}', 1)" class="px-1 text-muted hover:text-charcoal">+</button>
+              </div>
+              <span class="text-sm font-medium text-charcoal">₹${(item.price * item.qty).toLocaleString('en-IN')}</span>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // Drawer Controls
+    const cartDrawer = document.getElementById('cartDrawer');
+    const cartOverlay = document.getElementById('cartOverlay');
+
+    function openCart() {
+      cartOverlay.classList.remove('hidden');
+      cartDrawer.classList.remove('translate-x-full');
+    }
+    function closeCart() {
+      cartOverlay.classList.add('hidden');
+      cartDrawer.classList.add('translate-x-full');
+    }
+
+    document.getElementById('cartOpenBtn').addEventListener('click', openCart);
+    document.getElementById('cartCloseBtn').addEventListener('click', closeCart);
+    cartOverlay.addEventListener('click', closeCart);
+
+    // Mobile Menu
+    function toggleMobileMenu() {
+      document.getElementById('mobileMenu').classList.toggle('hidden');
+    }
+    document.getElementById('mobileMenuBtn').addEventListener('click', toggleMobileMenu);
+
+    // Video Modal
+    function openVideoModal(title, desc, img) {
+      document.getElementById('videoModalTitle').textContent = title;
+      document.getElementById('videoModalDesc').textContent = desc;
+      document.getElementById('videoModalImg').src = img;
+      const modal = document.getElementById('videoModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+    function closeVideoModal() {
+      const modal = document.getElementById('videoModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // Checkout Modal
+    function handleCheckout() {
+      if (cart.length === 0) return;
+      const total = document.getElementById('cartTotal').textContent;
+      document.getElementById('checkoutSummaryText').textContent = `Bag total: ${total}`;
+      closeCart();
+      const modal = document.getElementById('checkoutModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      cart = [];
+      document.getElementById('upiDiscountToggle').checked = false;
+      renderCart();
+    }
+    function closeCheckoutModal() {
+      const modal = document.getElementById('checkoutModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // Toast Notification
+    let toastTimer;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.remove('opacity-0');
+      toast.classList.add('opacity-100');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('opacity-100');
+        toast.classList.add('opacity-0');
+      }, 2800);
+    }
+
+    // Initialize
+    renderProducts();
+    renderCart();
+  </script>
+</body>
+</html>
