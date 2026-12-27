@@ -317,7 +317,7 @@
           </div>
           <div class="flex items-center justify-between pt-4 border-t border-white/10">
             <span class="font-serif text-2xl">₹1,699</span>
-            <button onclick="addComboToCart('combo-1', 'Everyday Comfort Duo', 1699, 'https://images.unsplash.com/photo-1583846783214-7229a91b20ed?auto=format&fit=crop&w=600&q=80')" class="bg-ivory text-charcoal px-5 py-2.5 rounded-full text-xs font-medium hover:bg-white transition-colors">
+            <button onclick="addComboToCart('combo-1')" class="bg-ivory text-charcoal px-5 py-2.5 rounded-full text-xs font-medium hover:bg-white transition-colors">
               Add Combo
             </button>
           </div>
@@ -337,7 +337,7 @@
           </div>
           <div class="flex items-center justify-between pt-4 border-t border-white/10">
             <span class="font-serif text-2xl">₹1,999</span>
-            <button onclick="addComboToCart('combo-2', 'Sculpt & Move Combo', 1999, 'https://images.unsplash.com/photo-1518611012118-696072aa579a?auto=format&fit=crop&w=600&q=80')" class="bg-ivory text-charcoal px-5 py-2.5 rounded-full text-xs font-medium hover:bg-white transition-colors">
+            <button onclick="addComboToCart('combo-2')" class="bg-ivory text-charcoal px-5 py-2.5 rounded-full text-xs font-medium hover:bg-white transition-colors">
               Add Combo
             </button>
           </div>
@@ -357,7 +357,7 @@
           </div>
           <div class="flex items-center justify-between pt-4 border-t border-white/10">
             <span class="font-serif text-2xl">₹2,199</span>
-            <button onclick="addComboToCart('combo-3', 'Sleep & Lounge Pair', 2199, 'https://images.unsplash.com/photo-1515372039744-b8f02a3ae446?auto=format&fit=crop&w=600&q=80')" class="bg-ivory text-charcoal px-5 py-2.5 rounded-full text-xs font-medium hover:bg-white transition-colors">
+            <button onclick="addComboToCart('combo-3')" class="bg-ivory text-charcoal px-5 py-2.5 rounded-full text-xs font-medium hover:bg-white transition-colors">
               Add Combo
             </button>
           </div>
@@ -607,9 +607,14 @@
           <span>Subtotal</span>
           <span id="cartSubtotal">₹0</span>
         </div>
+        <div id="offerRows" class="space-y-1.5"></div>
         <div id="upiDiscountRow" class="hidden justify-between text-charcoal font-medium">
           <span>UPI Instant Discount</span>
           <span>−₹100</span>
+        </div>
+        <div id="shippingRow" class="flex justify-between text-muted">
+          <span>Shipping</span>
+          <span id="cartShipping"></span>
         </div>
         <div class="flex justify-between text-charcoal font-medium text-base pt-2 border-t border-hairline">
           <span>Total</span>
@@ -640,14 +645,33 @@
     </div>
   </div>
 
+  <!-- DELIVERY DETAILS MODAL -->
+  <div id="deliveryModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-charcoal/60 backdrop-blur-sm p-4" role="dialog" aria-modal="true" aria-labelledby="deliveryTitle">
+    <form id="deliveryForm" class="bg-ivory rounded-2xl max-w-md w-full max-h-full overflow-y-auto p-6 sm:p-8 border border-hairline shadow-2xl space-y-5">
+      <div class="flex items-center justify-between">
+        <h3 id="deliveryTitle" class="font-serif text-3xl text-charcoal">Delivery details</h3>
+        <button type="button" onclick="closeModal('deliveryModal')" class="p-2 -mr-2 text-muted hover:text-charcoal" aria-label="Close">✕</button>
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+          <label class="block text-xs text-muted space-y-1 col-span-2"><span>Full name</span><input name="name" required maxlength="200" autocomplete="name" class="w-full bg-white/60 border border-hairline rounded-xl px-4 py-3 text-base text-charcoal focus:outline-none focus:border-charcoal" /></label>
+          <label class="block text-xs text-muted space-y-1 "><span>Mobile number</span><input name="phone" required maxlength="200" type="tel" inputmode="numeric" autocomplete="tel-national" pattern="[6-9][0-9]{9}" title="10-digit mobile number" class="w-full bg-white/60 border border-hairline rounded-xl px-4 py-3 text-base text-charcoal focus:outline-none focus:border-charcoal" /></label>
+          <label class="block text-xs text-muted space-y-1 "><span>Email</span><input name="email" required maxlength="200" type="email" autocomplete="email" class="w-full bg-white/60 border border-hairline rounded-xl px-4 py-3 text-base text-charcoal focus:outline-none focus:border-charcoal" /></label>
+          <label class="block text-xs text-muted space-y-1 col-span-2"><span>Flat, building, street</span><input name="address" required maxlength="200" autocomplete="street-address" class="w-full bg-white/60 border border-hairline rounded-xl px-4 py-3 text-base text-charcoal focus:outline-none focus:border-charcoal" /></label>
+          <label class="block text-xs text-muted space-y-1 "><span>PIN code</span><input name="pincode" required maxlength="200" inputmode="numeric" autocomplete="postal-code" pattern="[1-9][0-9]{5}" title="6-digit PIN code" class="w-full bg-white/60 border border-hairline rounded-xl px-4 py-3 text-base text-charcoal focus:outline-none focus:border-charcoal" /></label>
+          <label class="block text-xs text-muted space-y-1 "><span>City</span><input name="city" required maxlength="200" autocomplete="address-level2" class="w-full bg-white/60 border border-hairline rounded-xl px-4 py-3 text-base text-charcoal focus:outline-none focus:border-charcoal" /></label>
+          <label class="block text-xs text-muted space-y-1 col-span-2"><span>State</span><select id="stateSelect" name="state" required autocomplete="address-level1" class="w-full bg-white/60 border border-hairline rounded-xl px-4 py-3 text-base text-charcoal focus:outline-none focus:border-charcoal"><option value="">Choose a state</option></select></label>
+      </div>
+      <p id="deliveryError" role="alert" class="text-sm text-red-800"></p>
+      <button id="payBtn" class="w-full bg-charcoal text-white py-3.5 rounded-full text-sm font-medium hover:bg-charcoal/90 transition-colors disabled:opacity-40"></button>
+    </form>
+  </div>
+
   <!-- CHECKOUT CONFIRMATION MODAL -->
   <div id="checkoutModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-charcoal/60 backdrop-blur-sm p-4">
     <div class="bg-ivory rounded-2xl max-w-md w-full p-8 text-center border border-hairline shadow-2xl space-y-4">
       <div class="w-12 h-12 rounded-full bg-blush mx-auto flex items-center justify-center text-charcoal text-xl">✓</div>
-      <h3 class="font-serif text-3xl text-charcoal">Checkout preview</h3>
-      <p class="text-sm text-muted leading-relaxed">
-        Online payment is not connected yet, so no order was placed and nothing was charged.
-      </p>
+      <h3 id="checkoutTitle" class="font-serif text-3xl text-charcoal"></h3>
+      <p id="checkoutMessage" class="text-sm text-muted leading-relaxed"></p>
       <p id="checkoutSummaryText" class="text-sm font-medium text-charcoal bg-blush/60 py-2.5 px-4 rounded-xl"></p>
       <button onclick="closeCheckoutModal()" class="mt-2 bg-charcoal text-white px-7 py-3 rounded-full text-sm font-medium hover:bg-charcoal/90 transition-colors">
         Continue Shopping
@@ -659,57 +683,18 @@
   <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-charcoal text-white text-xs px-5 py-3 rounded-full shadow-lg opacity-0 pointer-events-none transition-all duration-300"></div>
 
   <!-- APPLICATION SCRIPT -->
-  <script>
-    const PRODUCTS = [
-      {
-        id: 'p1',
-        name: 'Seamless Wire-Free Bra',
-        category: 'Innerwear',
-        badge: 'Bestseller',
-        note: 'Second-skin modal blend, zero lines under kurtas & tees.',
-        price: 999,
-        pairText: 'or ₹1,699 for 2',
-        img: 'https://images.unsplash.com/photo-1583846783214-7229a91b20ed?auto=format&fit=crop&w=700&q=80',
-        selectedSize: 'M',
-      },
-      {
-        id: 'p2',
-        name: 'High-Waist Sculpting Brief',
-        category: 'Shapewear',
-        badge: 'Wire-free',
-        note: 'Quiet smoothing with anti-roll silicone waistband.',
-        price: 899,
-        pairText: 'or ₹1,699 for 2',
-        img: 'https://images.unsplash.com/photo-1506126613408-eca07ce68773?auto=format&fit=crop&w=700&q=80',
-        selectedSize: 'M',
-      },
-      {
-        id: 'p3',
-        name: 'Buttery Stretch Yoga Set',
-        category: 'Athleisure',
-        badge: 'Squat-proof',
-        note: '4-way breathable stretch made for studio & summer heat.',
-        price: 1899,
-        pairText: 'Free shipping eligible',
-        img: 'https://images.unsplash.com/photo-1518611012118-696072aa579a?auto=format&fit=crop&w=700&q=80',
-        selectedSize: 'M',
-      },
-      {
-        id: 'p4',
-        name: 'Lace-Trim Satin Camisole Set',
-        category: 'Innerwear',
-        badge: 'New arrival',
-        note: 'Cool, fluid drape for effortless lounge & sleep.',
-        price: 1499,
-        pairText: 'or ₹1,699 combo',
-        img: 'https://images.unsplash.com/photo-1515372039744-b8f02a3ae446?auto=format&fit=crop&w=700&q=80',
-        selectedSize: 'M',
-      },
-    ];
+  <script type="module">
+    import { PRODUCTS, OFFERS, SIZES, STATES, STORE, productById } from './shop/catalog.js';
+    import { parseLines, quote } from './shop/pricing.js';
 
-    const SIZES = ['XS', 'S', 'M', 'L', 'XL'];
+    const BAG_KEY = 'luvina-bag';
+    const rupees = (n) => `₹${n.toLocaleString('en-IN')}`;
+    const selectedSize = Object.fromEntries(PRODUCTS.map((p) => [p.id, 'M']));
     let currentCategory = 'All';
     let cart = [];
+    try {
+      cart = parseLines(JSON.parse(localStorage.getItem(BAG_KEY))) ?? [];
+    } catch {}
 
     // Render Product Grid
     function renderProducts() {
@@ -743,7 +728,7 @@
               ${SIZES.map(sz => `
                 <button
                   onclick="selectSize('${p.id}', '${sz}')"
-                  class="flex-1 py-1.5 text-[11px] rounded-lg border transition-colors ${p.selectedSize === sz ? 'bg-charcoal text-white border-charcoal' : 'bg-transparent text-muted border-hairline hover:border-charcoal'}"
+                  class="flex-1 py-1.5 text-[11px] rounded-lg border transition-colors ${selectedSize[p.id] === sz ? 'bg-charcoal text-white border-charcoal' : 'bg-transparent text-muted border-hairline hover:border-charcoal'}"
                 >${sz}</button>
               `).join('')}
             </div>
@@ -772,54 +757,46 @@
     }
 
     function selectSize(productId, size) {
-      const product = PRODUCTS.find(p => p.id === productId);
-      if (product) {
-        product.selectedSize = size;
-        renderProducts();
+      selectedSize[productId] = size;
+      renderProducts();
+    }
+
+    function addLines(items) {
+      const next = parseLines([...cart, ...items]);
+      if (!next) {
+        showToast(`An order can hold up to ${STORE.maxItems} pieces.`);
+        return false;
       }
+      cart = next;
+      renderCart();
+      openCart();
+      return true;
     }
 
     function addToCart(productId) {
-      const product = PRODUCTS.find(p => p.id === productId);
-      if (!product) return;
-      const key = `${product.id}-${product.selectedSize}`;
-      const existing = cart.find(item => item.key === key);
-      if (existing) {
-        existing.qty += 1;
-      } else {
-        cart.push({
-          key,
-          name: product.name,
-          size: product.selectedSize,
-          price: product.price,
-          img: product.img,
-          qty: 1,
-        });
-      }
-      renderCart();
-      openCart();
-      showToast(`${product.name} (${product.selectedSize}) added to bag.`);
+      const size = selectedSize[productId];
+      if (addLines([{ id: productId, size, qty: 1 }])) showToast(`${productById(productId).name} (${size}) added to bag.`);
     }
 
-    function addComboToCart(id, name, price, img) {
-      const existing = cart.find(item => item.key === id);
-      if (existing) {
-        existing.qty += 1;
-      } else {
-        cart.push({ key: id, name, size: 'Combo', price, img, qty: 1 });
-      }
-      renderCart();
-      openCart();
-      showToast(`${name} added to bag.`);
+    // A combo adds its two pieces. The bag then applies the combo price by itself.
+    function addComboToCart(offerId) {
+      const offer = OFFERS.find((o) => o.id === offerId);
+      if (addLines(offer.items.map((id) => ({ id, size: selectedSize[id], qty: 1 }))))
+        showToast(`${offer.name} added. Check the sizes in your bag.`);
     }
 
-    function updateQty(key, delta) {
-      const item = cart.find(i => i.key === key);
-      if (!item) return;
-      item.qty += delta;
-      if (item.qty <= 0) {
-        cart = cart.filter(i => i.key !== key);
-      }
+    function updateQty(index, delta) {
+      const next = cart.map((l, i) => (i === index ? { ...l, qty: l.qty + delta } : l)).filter((l) => l.qty > 0);
+      if (next.length && !parseLines(next)) return showToast(`An order can hold up to ${STORE.maxItems} pieces.`);
+      cart = next;
+      renderCart();
+    }
+
+    function splitSize(index, size) {
+      // Changing size moves one piece at a time, so a pair can be two different sizes.
+      const line = cart[index];
+      const rest = cart.map((l, i) => (i === index ? { ...l, qty: l.qty - 1 } : l)).filter((l) => l.qty > 0);
+      cart = parseLines([...rest, { id: line.id, size, qty: 1 }]);
       renderCart();
     }
 
@@ -832,17 +809,25 @@
       const upiRow = document.getElementById('upiDiscountRow');
       const checkoutBtn = document.getElementById('checkoutBtn');
 
-      const totalQty = cart.reduce((sum, i) => sum + i.qty, 0);
-      const subtotal = cart.reduce((sum, i) => sum + i.price * i.qty, 0);
-      const upiDiscount = (upiToggle.checked && subtotal > 0) ? 100 : 0;
-      const finalTotal = Math.max(0, subtotal - upiDiscount);
+      const q = quote(cart, upiToggle.checked);
+      try {
+        localStorage.setItem(BAG_KEY, JSON.stringify(cart));
+      } catch {}
 
-      badge.textContent = totalQty;
-      subtotalEl.textContent = `₹${subtotal.toLocaleString('en-IN')}`;
-      totalEl.textContent = `₹${finalTotal.toLocaleString('en-IN')}`;
+      badge.textContent = q.count;
+      subtotalEl.textContent = rupees(q.subtotal);
+      totalEl.textContent = rupees(q.total);
       checkoutBtn.disabled = cart.length === 0;
+      document.getElementById('offerRows').innerHTML = q.offers.map((o) => `
+        <div class="flex justify-between text-charcoal font-medium">
+          <span>${o.name}${o.times > 1 ? ` × ${o.times}` : ''}</span>
+          <span>−${rupees(o.saving)}</span>
+        </div>
+      `).join('');
+      document.getElementById('cartShipping').textContent = q.shipping ? rupees(q.shipping) : 'Free';
+      document.getElementById('shippingRow').classList.toggle('hidden', cart.length === 0);
 
-      if (upiDiscount > 0) {
+      if (q.upiDiscount > 0) {
         upiRow.classList.remove('hidden');
         upiRow.classList.add('flex');
       } else {
@@ -851,14 +836,14 @@
       }
 
       // Free Shipping Progress (threshold ₹1,499)
-      const threshold = 1499;
-      const pct = Math.min(100, (subtotal / threshold) * 100);
+      const threshold = STORE.freeShippingFrom;
+      const pct = Math.min(100, (q.goods / threshold) * 100);
       document.getElementById('shippingProgressBar').style.width = `${pct}%`;
       const progressText = document.getElementById('shippingProgressText');
-      if (subtotal >= threshold) {
+      if (q.goods >= threshold) {
         progressText.textContent = 'You’ve unlocked free discreet shipping across India!';
       } else {
-        progressText.textContent = `Add ₹${(threshold - subtotal).toLocaleString('en-IN')} more for free discreet shipping.`;
+        progressText.textContent = `Add ₹${(threshold - q.goods).toLocaleString('en-IN')} more for free discreet shipping.`;
       }
 
       if (cart.length === 0) {
@@ -871,25 +856,32 @@
         return;
       }
 
-      container.innerHTML = cart.map(item => `
+      container.innerHTML = cart.map((line, i) => {
+        const item = productById(line.id);
+        return `
         <div class="flex gap-4 pb-5 border-b border-hairline">
           <img src="${item.img}" alt="${item.name}" class="w-18 h-24 w-[72px] object-cover rounded-xl bg-blush border border-hairline shrink-0" />
           <div class="flex-1 flex flex-col justify-between">
             <div>
               <h4 class="font-serif text-lg leading-tight text-charcoal">${item.name}</h4>
-              <p class="text-xs text-muted mt-0.5">Size: ${item.size}</p>
+              <label class="text-xs text-muted mt-0.5 block">Size:
+                <select onchange="splitSize(${i}, this.value)" class="bg-transparent text-charcoal py-1 cursor-pointer" aria-label="Size for ${item.name}">
+                  ${SIZES.map((s) => `<option${s === line.size ? ' selected' : ''}>${s}</option>`).join('')}
+                </select>
+              </label>
             </div>
             <div class="flex items-center justify-between mt-3">
               <div class="inline-flex items-center border border-hairline rounded-full px-2 py-0.5 gap-3 text-xs">
-                <button onclick="updateQty('${item.key}', -1)" class="px-1 text-muted hover:text-charcoal">−</button>
-                <span>${item.qty}</span>
-                <button onclick="updateQty('${item.key}', 1)" class="px-1 text-muted hover:text-charcoal">+</button>
+                <button onclick="updateQty(${i}, -1)" class="px-1 text-muted hover:text-charcoal">−</button>
+                <span>${line.qty}</span>
+                <button onclick="updateQty(${i}, 1)" class="px-1 text-muted hover:text-charcoal">+</button>
               </div>
-              <span class="text-sm font-medium text-charcoal">₹${(item.price * item.qty).toLocaleString('en-IN')}</span>
+              <span class="text-sm font-medium text-charcoal">${rupees(item.price * line.qty)}</span>
             </div>
           </div>
         </div>
-      `).join('');
+      `;
+      }).join('');
     }
 
     // Drawer Controls
@@ -930,24 +922,100 @@
       modal.classList.remove('flex');
     }
 
-    // Checkout Modal
-    function handleCheckout() {
-      if (cart.length === 0) return;
-      const total = document.getElementById('cartTotal').textContent;
-      document.getElementById('checkoutSummaryText').textContent = `Bag total: ${total}`;
-      closeCart();
-      const modal = document.getElementById('checkoutModal');
+    // Checkout
+    function openModal(id) {
+      const modal = document.getElementById(id);
       modal.classList.remove('hidden');
       modal.classList.add('flex');
-      cart = [];
-      document.getElementById('upiDiscountToggle').checked = false;
-      renderCart();
     }
-    function closeCheckoutModal() {
-      const modal = document.getElementById('checkoutModal');
+    function closeModal(id) {
+      const modal = document.getElementById(id);
       modal.classList.add('hidden');
       modal.classList.remove('flex');
     }
+    function closeCheckoutModal() {
+      closeModal('checkoutModal');
+    }
+    function showResult(title, message, summary) {
+      document.getElementById('checkoutTitle').textContent = title;
+      document.getElementById('checkoutMessage').textContent = message;
+      document.getElementById('checkoutSummaryText').textContent = summary;
+      openModal('checkoutModal');
+    }
+    async function post(url, body) {
+      const r = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+      const data = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(data.error ?? 'Something went wrong. Please try again.');
+      return data;
+    }
+    const loadRazorpay = () => new Promise((ok, fail) => {
+      if (window.Razorpay) return ok();
+      const s = document.createElement('script');
+      s.src = 'https://checkout.razorpay.com/v1/checkout.js';
+      s.onload = ok;
+      s.onerror = () => fail(new Error('The payment window could not load. Check your connection and try again.'));
+      document.body.append(s);
+    });
+    const payUpi = () => document.getElementById('upiDiscountToggle').checked;
+
+    async function handleCheckout() {
+      if (cart.length === 0) return;
+      const open = await fetch('/api/status').then((r) => r.json()).then((s) => s.open).catch(() => false);
+      const { total } = quote(cart, payUpi());
+      closeCart();
+      if (!open) {
+        return showResult('Opening soon', 'Online payment is not connected yet, so no order was placed and nothing was charged. Your bag is saved.', `Bag total: ${rupees(total)}`);
+      }
+      document.getElementById('deliveryError').textContent = '';
+      document.getElementById('payBtn').textContent = `Pay ${rupees(total)}${payUpi() ? ' by UPI' : ''}`;
+      openModal('deliveryModal');
+    }
+
+    document.getElementById('stateSelect').append(...STATES.map((s) => new Option(s, s)));
+    document.getElementById('deliveryForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('payBtn');
+      const error = document.getElementById('deliveryError');
+      const upi = payUpi();
+      const customer = Object.fromEntries(new FormData(e.currentTarget));
+      btn.disabled = true;
+      error.textContent = '';
+      try {
+        await loadRazorpay();
+        const order = await post('/api/order', { lines: cart, upi, customer, expectedTotal: quote(cart, upi).total });
+        const pay = new window.Razorpay({
+          key: order.keyId,
+          order_id: order.razorpayOrderId,
+          amount: order.total * 100,
+          currency: 'INR',
+          name: 'LUVINA',
+          description: `Order ${order.orderNumber}`,
+          prefill: { name: customer.name, email: customer.email, contact: `+91${customer.phone}` },
+          method: { upi, card: !upi, netbanking: !upi, wallet: false, emi: false, paylater: false },
+          theme: { color: '#0F0F0F' },
+          modal: { ondismiss: () => { btn.disabled = false; } },
+          handler: async (result) => {
+            btn.disabled = false;
+            closeModal('deliveryModal');
+            // Paid money must never look like an unpaid bag, so empty it either way.
+            cart = [];
+            document.getElementById('upiDiscountToggle').checked = false;
+            renderCart();
+            try {
+              await post('/api/verify', result);
+              showResult('Order Confirmed', 'Thank you for shopping with LUVINA. Your pieces will be shipped in discreet, plain packaging. Keep your order number for any size exchange.', `Order ${order.orderNumber} · Total Paid: ${rupees(order.total)}`);
+            } catch {
+              showResult('Confirming your payment', 'This is taking longer than usual. Please don’t pay again. Keep your order number and contact us if you don’t hear back.', `Order ${order.orderNumber}`);
+            }
+          },
+        });
+        pay.on('payment.failed', () => { error.textContent = 'That payment didn’t go through. You can try again.'; });
+        pay.open();
+      } catch (err) {
+        error.textContent = err.message;
+        btn.disabled = false;
+      }
+    });
 
     // Toast Notification
     let toastTimer;
@@ -962,6 +1030,12 @@
         toast.classList.add('opacity-0');
       }, 2800);
     }
+
+    // Buttons in the page call these by name
+    Object.assign(window, {
+      filterProducts, selectSize, addToCart, addComboToCart, updateQty, splitSize, renderCart, toggleMobileMenu,
+      openVideoModal, closeVideoModal, handleCheckout, closeModal, closeCheckoutModal, showToast,
+    });
 
     // Initialize
     renderProducts();
