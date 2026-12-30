@@ -1,12 +1,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { parseLines, quote } from '../shop/pricing.js';
-import { OFFERS, STORE } from '../shop/catalog.js';
+import { OFFERS } from '../shop/catalog.js';
 
 const l = (id, qty = 1, size = 'M') => ({ id, qty, size });
 
-test('one bra pays full price plus delivery', () => assert.equal(quote([l('p1')]).total, 999 + STORE.shippingFee));
-test('two bras cost 1,699 in any sizes and ship free', () => assert.equal(quote([l('p1', 1, 'S'), l('p1', 1, 'L')]).total, 1699));
+test('one bra costs its price, with free delivery', () => assert.equal(quote([l('p1')]).total, 999));
+test('two bras cost 1,699 in any sizes', () => assert.equal(quote([l('p1', 1, 'S'), l('p1', 1, 'L')]).total, 1699));
 test('three bras get one pair price', () => assert.equal(quote([l('p1', 3)]).total, 1699 + 999));
 test('every offer is charged at its price', () => {
   for (const o of OFFERS) assert.equal(quote(o.items.map((id) => l(id))).total, o.price, o.name);

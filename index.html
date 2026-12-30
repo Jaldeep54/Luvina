@@ -117,7 +117,7 @@
 
   <!-- 1. TOP ANNOUNCEMENT BAR -->
   <div class="bg-plum text-white text-[10px] sm:text-[11px] tracking-[0.2em] uppercase py-2.5 px-4 text-center font-medium">
-    BUY 2 FROM ₹1,699 <span class="mx-2 opacity-40">·</span> FREE SHIPPING OVER ₹1,499
+    BUY 2 FROM ₹1,699 <span class="mx-2 opacity-40">·</span> FREE SHIPPING ACROSS INDIA
   </div>
 
   <!-- 2. STICKY NAVIGATION HEADER -->
@@ -239,9 +239,9 @@
             <defs>
               <path id="circlePath" d="M 60, 60 m -42, 0 a 42,42 0 1,1 84,0 a 42,42 0 1,1 -84,0" />
             </defs>
-            <text fill="#3B0F20" font-size="9.5" font-weight="500" letter-spacing="2.8" class="uppercase font-sans">
+            <text fill="#3B0F20" font-size="9.5" font-weight="500" textLength="260" lengthAdjust="spacing" class="uppercase font-sans">
               <textPath href="#circlePath" startOffset="0%">
-                FREE SHIPPING OVER ₹1,499 ·
+                FREE SHIPPING ACROSS INDIA ·
               </textPath>
             </text>
           </svg>
@@ -291,6 +291,9 @@
 
   <!-- 7. EDITORIAL FEATURE GRID -->
   <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24">
+    <h2 class="font-serif text-[2.6rem] sm:text-6xl leading-[1.02] font-normal text-plum mb-10">
+      Soft on skin, <span class="italic">discreet at your door.</span>
+    </h2>
     <div class="grid grid-cols-1 md:grid-cols-2 rounded-2xl overflow-hidden border border-hairline">
       <!-- Block 1: Text (Blush) -->
       <div class="bg-blush p-8 sm:p-14 flex flex-col justify-center order-1">
@@ -457,7 +460,7 @@
         <!-- Right: CARE & POLICIES -->
         <div class="md:col-span-4 space-y-3">
           <p class="text-[11px] tracking-[0.2em] uppercase text-white/40 mb-4">CARE &amp; POLICIES</p>
-          <a href="#" onclick="showToast('Shipping: Free over ₹1,499 · Discreet 2–4 day delivery across India.'); return false;" class="block text-sm text-white/80 hover:text-white transition-colors">Shipping Policy</a>
+          <a href="#" onclick="showToast('Shipping: Free on every order · Discreet 2–4 day delivery across India.'); return false;" class="block text-sm text-white/80 hover:text-white transition-colors">Shipping Policy</a>
           <a href="#" onclick="showToast('Free 7-day size exchange on all unworn pieces.'); return false;" class="block text-sm text-white/80 hover:text-white transition-colors">Refund &amp; Size Exchange</a>
           <a href="#" onclick="showToast('Your privacy is protected with 100% discreet billing & packaging.'); return false;" class="block text-sm text-white/80 hover:text-white transition-colors">Privacy Policy</a>
           <a href="#" onclick="showToast('Terms of Service © 2026 Poise &amp; Plush.'); return false;" class="block text-sm text-white/80 hover:text-white transition-colors">Terms of Service</a>
@@ -490,14 +493,6 @@
       </button>
     </div>
 
-    <!-- Free Shipping Progress Bar -->
-    <div class="px-6 py-3 bg-blush/60 border-b border-hairline">
-      <p id="shippingProgressText" class="text-xs text-plum mb-2">Add ₹1,499 more for free discreet shipping.</p>
-      <div class="w-full h-1.5 bg-hairline rounded-full overflow-hidden">
-        <div id="shippingProgressBar" class="h-full bg-plum transition-all duration-300" style="width: 0%"></div>
-      </div>
-    </div>
-
     <!-- Cart Items -->
     <div id="cartItemsContainer" class="flex-1 overflow-y-auto px-6 py-5 space-y-5">
       <!-- Dynamic items -->
@@ -513,7 +508,7 @@
         <div id="offerRows" class="space-y-1.5"></div>
         <div id="shippingRow" class="flex justify-between text-muted">
           <span>Shipping</span>
-          <span id="cartShipping"></span>
+          <span>Free</span>
         </div>
         <div class="flex justify-between text-plum font-medium text-base pt-2 border-t border-hairline">
           <span>Total</span>
@@ -632,12 +627,22 @@
               `).join('')}
             </div>
 
-            <button
-              onclick="addToCart('${p.id}')"
-              class="w-full bg-plum text-white py-3 rounded-full text-xs font-medium tracking-wide hover:bg-plum/85 transition-colors"
-            >
-              Add to Bag
-            </button>
+            <div class="flex gap-2">
+              <button
+                onclick="addToCart('${p.id}')"
+                class="flex-1 bg-plum text-white py-3 rounded-full text-xs font-medium whitespace-nowrap border border-plum hover:bg-plum/85 transition-colors"
+              >
+                Add to Bag
+              </button>
+              <button
+                onclick="orderOnWhatsApp('${p.id}')"
+                aria-label="Order ${p.name} on WhatsApp"
+                class="flex-1 inline-flex items-center justify-center gap-1.5 text-[#17663A] py-3 rounded-full text-xs font-medium whitespace-nowrap border border-[#17663A]/40 hover:bg-[#17663A] hover:text-white transition-colors"
+              >
+                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5h16v11H10.5L6 20v-3.5H4z" /><path d="M8 9.5h8M8 12.5h5" /></svg>
+                WhatsApp
+              </button>
+            </div>
           </div>
         </article>
       `).join('');
@@ -677,6 +682,14 @@
       if (addLines([{ id: productId, size, qty: 1 }])) showToast(`${productById(productId).name} (${size}) added to bag.`);
     }
 
+    // Opens a WhatsApp chat with the piece, size and price already written.
+    function orderOnWhatsApp(productId) {
+      if (!STORE.whatsapp) return showToast('WhatsApp ordering is opening soon.');
+      const p = productById(productId);
+      const text = `Hi Poise & Plush, I'd like to order the ${p.name} in size ${selectedSize[productId]} (${rupees(p.price)}).`;
+      window.open(`https://wa.me/${STORE.whatsapp}?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
+    }
+
     function updateQty(index, delta) {
       const next = cart.map((l, i) => (i === index ? { ...l, qty: l.qty + delta } : l)).filter((l) => l.qty > 0);
       if (next.length && !parseLines(next)) return showToast(`An order can hold up to ${STORE.maxItems} pieces.`);
@@ -714,19 +727,7 @@
           <span>−${rupees(o.saving)}</span>
         </div>
       `).join('');
-      document.getElementById('cartShipping').textContent = q.shipping ? rupees(q.shipping) : 'Free';
       document.getElementById('shippingRow').classList.toggle('hidden', cart.length === 0);
-
-      // Free Shipping Progress (threshold ₹1,499)
-      const threshold = STORE.freeShippingFrom;
-      const pct = Math.min(100, (q.goods / threshold) * 100);
-      document.getElementById('shippingProgressBar').style.width = `${pct}%`;
-      const progressText = document.getElementById('shippingProgressText');
-      if (q.goods >= threshold) {
-        progressText.textContent = 'You’ve unlocked free discreet shipping across India!';
-      } else {
-        progressText.textContent = `Add ₹${(threshold - q.goods).toLocaleString('en-IN')} more for free discreet shipping.`;
-      }
 
       if (cart.length === 0) {
         container.innerHTML = `
@@ -913,7 +914,7 @@
 
     // Buttons in the page call these by name
     Object.assign(window, {
-      filterProducts, selectSize, addToCart, updateQty, splitSize, renderCart, toggleMobileMenu,
+      filterProducts, selectSize, addToCart, orderOnWhatsApp, updateQty, splitSize, renderCart, toggleMobileMenu,
       openVideoModal, closeVideoModal, handleCheckout, closeModal, closeCheckoutModal, showToast,
     });
 

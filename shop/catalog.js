@@ -2,8 +2,7 @@
 const photo = (id) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=700&q=80`;
 
 export const STORE = {
-  freeShippingFrom: 1499,
-  shippingFee: 79, // CHECK BEFORE LAUNCH: delivery charge below the free-shipping amount
+  whatsapp: '', // Digits only, with country code: 91 followed by the 10-digit number
   maxItems: 20,
 };
 export const SIZES = ['XS', 'S', 'M', 'L', 'XL'];
@@ -36,7 +35,7 @@ export const PRODUCTS = [
     badge: 'Squat-proof',
     note: '4-way breathable stretch made for studio & summer heat.',
     price: 1899,
-    pairText: 'Free shipping eligible',
+    pairText: '',
     img: photo('1518611012118-696072aa579a'),
   },
   {

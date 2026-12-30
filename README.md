@@ -23,13 +23,13 @@ In `items`, p1 is the bra, p2 the brief, p3 the yoga set and p4 the camisole set
 
 - [ ] Replace the stock photos with photos of your own products.
 - [ ] Replace the three cards marked "Sample review" with real reviews.
-- [ ] Confirm the delivery charge below ₹1,499 (`shippingFee`, now ₹79) in `shop/catalog.js`.
+- [ ] Add your WhatsApp number (`whatsapp`) in `shop/catalog.js`. The WhatsApp buttons work once it is there.
 - [ ] Add contact details, a size chart, full policies and refund terms.
 
 ## Where to change things
 
 | What | File |
 | --- | --- |
-| Prices, products, offers, delivery charge | `shop/catalog.js` |
+| Prices, products, offers, WhatsApp number | `shop/catalog.js` |
 | Logo files | `assets/` |
 | Page text, layout, colours, photos | `index.html` |

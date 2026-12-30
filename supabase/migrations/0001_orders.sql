@@ -15,7 +15,6 @@ create table public.orders (
   items jsonb not null,
   subtotal integer not null,
   offer_saving integer not null default 0,
-  shipping integer not null default 0,
   total integer not null check (total > 0),
   payment_method text,
   razorpay_order_id text not null unique,

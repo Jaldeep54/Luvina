@@ -34,7 +34,6 @@ export async function POST(req) {
       items: lines,
       subtotal: q.subtotal,
       offer_saving: q.offerSaving,
-      shipping: q.shipping,
       total: q.total,
       razorpay_order_id: payment.id,
     });

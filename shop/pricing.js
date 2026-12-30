@@ -51,7 +51,5 @@ export function quote(lines) {
   }
   const offers = bestOffers(counts);
   const offerSaving = offers.reduce((n, o) => n + o.saving, 0);
-  const goods = subtotal - offerSaving;
-  const shipping = !count || goods >= STORE.freeShippingFrom ? 0 : STORE.shippingFee;
-  return { count, subtotal, offers, offerSaving, goods, shipping, total: goods + shipping };
+  return { count, subtotal, offers, offerSaving, total: subtotal - offerSaving };
 }
