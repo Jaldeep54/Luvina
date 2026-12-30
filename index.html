@@ -656,7 +656,7 @@
             onclick="selectSize('${p.id}', ${i})"
             ${inStock(s) ? '' : 'disabled title="Sold out"'}
             aria-pressed="${selectedSize[p.id] === s.size}"
-            class="flex-1 min-w-[2.6rem] px-1 py-1.5 text-[11px] rounded-lg border transition-colors ${!inStock(s) ? 'line-through text-muted/50 border-hairline cursor-not-allowed' : selectedSize[p.id] === s.size ? 'bg-plum text-white border-plum' : 'bg-transparent text-muted border-hairline hover:border-plum'}"
+            class="flex-1 min-w-[2rem] px-1 py-1.5 text-[11px] rounded-lg border transition-colors ${!inStock(s) ? 'line-through text-muted/50 border-hairline cursor-not-allowed' : selectedSize[p.id] === s.size ? 'bg-plum text-white border-plum' : 'bg-transparent text-muted border-hairline hover:border-plum'}"
           >${esc(s.size)}</button>
         `).join('')}
       </div>`;
