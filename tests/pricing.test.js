@@ -1,24 +1,52 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseLines, quote } from '../shop/pricing.js';
-import { OFFERS } from '../shop/catalog.js';
+import { readFileSync } from 'node:fs';
+import { createPricing } from '../shop/pricing.js';
 
+const sizes = [{ size: 'M', stock: null }, { size: 'L', stock: 2 }, { size: 'XL', stock: 0 }];
+const products = [['bra', 999], ['brief', 899], ['yoga', 1899], ['cami', 1499]].map(([id, price]) => ({ id, name: id, price, sizes }));
+const offers = [
+  ['duo', 'bra', 'bra', 1699], ['move', 'yoga', 'brief', 1999], ['sleep', 'cami', 'bra', 2199], ['briefs', 'brief', 'brief', 1699],
+].map(([id, product_a, product_b, price]) => ({ id, name: id, product_a, product_b, price }));
+const shop = createPricing(products, offers);
 const l = (id, qty = 1, size = 'M') => ({ id, qty, size });
+const total = (...lines) => shop.quote(lines).total;
 
-test('one bra costs its price, with free delivery', () => assert.equal(quote([l('p1')]).total, 999));
-test('two bras cost 1,699 in any sizes', () => assert.equal(quote([l('p1', 1, 'S'), l('p1', 1, 'L')]).total, 1699));
-test('three bras get one pair price', () => assert.equal(quote([l('p1', 3)]).total, 1699 + 999));
+test('single pieces cost their price', () => assert.equal(total(l('bra')), 999));
+test('two bras cost 1,699 in any sizes', () => assert.equal(total(l('bra'), l('bra', 1, 'L')), 1699));
+test('three bras get one pair price', () => assert.equal(total(l('bra', 3)), 1699 + 999));
 test('every offer is charged at its price', () => {
-  for (const o of OFFERS) assert.equal(quote(o.items.map((id) => l(id))).total, o.price, o.name);
+  for (const o of offers) assert.equal(total(l(o.product_a), l(o.product_b)), o.price, o.name);
 });
 test('the best mix of offers wins', () => {
-  assert.equal(quote([l('p2', 2), l('p3')]).total, 1999 + 899);
-  assert.equal(quote([l('p1', 2), l('p4', 2)]).total, 2199 * 2);
+  assert.equal(total(l('brief', 2), l('yoga')), 1999 + 899);
+  assert.equal(total(l('bra', 2), l('cami', 2)), 2199 * 2);
 });
-test('an empty bag costs nothing', () => assert.equal(quote([]).total, 0));
+test('offers that save nothing or use hidden products are ignored', () => {
+  const s = createPricing(products, [{ id: 'x', name: 'x', product_a: 'bra', product_b: 'bra', price: 5000 }, { id: 'y', name: 'y', product_a: 'bra', product_b: 'gone', price: 1 }]);
+  assert.equal(s.quote([l('bra', 2)]).total, 1998);
+  assert.equal(s.hasOffers, false);
+});
+test('stock is respected, also across repeated lines', () => {
+  assert.ok(shop.check([l('bra', 2, 'L')]).lines);
+  assert.match(shop.check([l('bra', 2, 'L'), l('bra', 1, 'L')]).error, /Only 2 left/);
+  assert.match(shop.check([l('bra', 1, 'XL')]).error, /sold out/);
+});
 test('tampered bags are refused', () => {
-  assert.ok(parseLines([l('p1')]));
-  for (const bad of [{ qty: 0 }, { qty: -1 }, { qty: 1.5 }, { qty: 99 }, { id: 'x' }, { size: 'XXL' }]) assert.equal(parseLines([{ ...l('p1'), ...bad }]), null);
-  assert.equal(parseLines([]), null);
-  assert.equal(parseLines([null]), null);
+  for (const bad of [{ qty: 0 }, { qty: -1 }, { qty: 1.5 }, { qty: 99 }, { id: 'x' }, { size: 'XXL' }]) assert.ok(shop.check([{ ...l('bra'), ...bad }]).error);
+  for (const bad of [[], null, 'x', [null]]) assert.ok(shop.check(bad).error);
+});
+test('price notes', () => {
+  assert.equal(shop.offerText('bra'), 'or ₹1,699 for 2');
+  assert.equal(shop.offerText('cami'), 'or ₹2,199 with bra');
+});
+test('ten offers on a full bag are still quick', () => {
+  const many = Array.from({ length: 10 }, (_, i) => ({ id: `${i}`, name: `${i}`, product_a: products[i % 4].id, product_b: products[(i * 3) % 4].id, price: 1000 + i }));
+  const t = performance.now();
+  createPricing(products, many).quote(products.map((p) => l(p.id, 5)));
+  assert.ok(performance.now() - t < 1500, `${performance.now() - t}ms`);
+});
+test('the server uses the same pricing file as the website', () => {
+  const read = (p) => readFileSync(new URL(p, import.meta.url), 'utf8');
+  assert.equal(read('../supabase/functions/store/pricing.js'), read('../shop/pricing.js'));
 });

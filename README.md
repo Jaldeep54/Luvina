@@ -1,35 +1,46 @@
 # Poise & Plush
 
-The Poise & Plush online store: one page (`index.html`), with offer pricing, Razorpay payments and orders saved in Supabase.
+The Poise & Plush online store.
 
-## Put it online
+- **Shop:** https://poiseandplush.vercel.app
+- **Admin panel:** https://poiseandplush.vercel.app/admin/
 
-In Vercel choose **Add New > Project**, pick this repository and press **Deploy**. Leave the settings as they are. The bag and offers work straight away. Checkout says "Opening soon" until ordering is turned on.
+Every change pushed to `main` goes live on Vercel by itself. Products, stock, orders, inquiries, offers and settings are kept in Supabase and managed in the admin panel, so everyday changes need no code.
 
-## Turn on ordering
+## Create the admin login (once)
 
-1. **Supabase:** create a project, open **SQL Editor**, paste in `supabase/migrations/0001_orders.sql` and press **Run**.
-2. **Razorpay:** create an account, complete KYC and copy the **Test mode** keys.
-3. **Vercel > Settings > Environment Variables:** add the names listed in `.env.example` with your own values, then redeploy.
-4. **Razorpay > Webhooks:** add `https://YOUR-DOMAIN/api/webhook`. Select `payment.authorized` and `payment.captured`, and use the same secret as `RAZORPAY_WEBHOOK_SECRET`.
-5. Place a test order and check that it shows as `paid` in the Supabase `orders` table. Then switch to live keys.
+1. Open the Supabase project and go to **Authentication > Users**.
+2. Press **Add user > Create new user**.
+3. Use the email `poiseandplush@gmail.com`, choose a strong password, and keep **Auto Confirm User** ticked.
+4. Sign in at `/admin/`.
+
+Only emails in the `admins` table can manage the store. To add someone, create their user as above, then run this in the **SQL Editor**: `insert into admins (email) values ('name@example.com');`
+
+It is also wise to turn off new sign-ups in the Supabase authentication settings.
+
+## Payments
+
+Until Razorpay keys are added, checkout uses a dummy payment screen. It is labelled as a test, takes no money, and its orders are marked **Test** in the admin panel.
+
+To connect Razorpay:
+
+1. In Razorpay, create **Test mode** API keys.
+2. In Supabase, open **Edge Functions > Secrets** and add `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET`.
+3. In Razorpay, open **Webhooks** and add `https://poiseandplush.vercel.app/api/webhook` with the events `payment.authorized` and `payment.captured`. Make up a long secret, and save the same one in Supabase as `RAZORPAY_WEBHOOK_SECRET`.
+4. Place a test order. When Razorpay approves the account, replace the test keys with the live ones (`rzp_live_...`). Real orders start then.
 
 Never put keys in this repository. It is public.
 
-Pack only orders marked `paid`. `pending` means not paid.
-In `items`, p1 is the bra, p2 the brief, p3 the yoga set and p4 the camisole set.
+## Where things are
 
-## Before launch
-
-- [ ] Replace the stock photos with photos of your own products.
-- [ ] Replace the three cards marked "Sample review" with real reviews.
-- [ ] Add your WhatsApp number (`whatsapp`) in `shop/catalog.js`. The WhatsApp buttons work once it is there.
-- [ ] Add contact details, a size chart, full policies and refund terms.
-
-## Where to change things
-
-| What | File |
+| What | Where |
 | --- | --- |
-| Prices, products, offers, WhatsApp number | `shop/catalog.js` |
-| Logo files | `assets/` |
-| Page text, layout, colours, photos | `index.html` |
+| Shop page | `index.html` |
+| Prices, offers and bag rules | `shop/pricing.js` |
+| Admin panel | `admin/` |
+| Orders, payments, inquiries on the server | `supabase/functions/store/` |
+| Database setup | `supabase/migrations/` |
+
+`shop/pricing.js` and `supabase/functions/store/pricing.js` must stay identical. `npm test` checks this. After changing anything in `supabase/functions/store`, deploy the `store` function again.
+
+An early design is kept on the `claude-version` branch.

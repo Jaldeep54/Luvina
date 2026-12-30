@@ -117,14 +117,14 @@
 
   <!-- 1. TOP ANNOUNCEMENT BAR -->
   <div class="bg-plum text-white text-[10px] sm:text-[11px] tracking-[0.2em] uppercase py-2.5 px-4 text-center font-medium">
-    BUY 2 FROM ₹1,699 <span class="mx-2 opacity-40">·</span> FREE SHIPPING ACROSS INDIA
+    <span id="announcement">Buy 2 from ₹1,699 · Free shipping across India</span>
   </div>
 
   <!-- 2. STICKY NAVIGATION HEADER -->
   <header class="sticky top-0 z-40 bg-ivory/95 backdrop-blur-md border-b border-hairline">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between">
       <!-- Left Nav Links (Desktop) -->
-      <nav class="hidden md:flex items-center space-x-7 text-[13px] text-muted font-normal tracking-wide">
+      <nav data-cats="top" class="hidden md:flex items-center space-x-7 text-[13px] text-muted font-normal tracking-wide">
         <a href="#products" onclick="filterProducts('Innerwear')" class="hover:text-plum transition-colors">Innerwear</a>
         <a href="#products" onclick="filterProducts('Shapewear')" class="hover:text-plum transition-colors">Shapewear</a>
         <a href="#products" onclick="filterProducts('Athleisure')" class="hover:text-plum transition-colors">Athleisure</a>
@@ -162,9 +162,11 @@
 
     <!-- Mobile Navigation Drawer -->
     <div id="mobileMenu" class="hidden md:hidden border-t border-hairline bg-ivory px-6 py-4 space-y-3 text-sm">
-      <a href="#products" onclick="filterProducts('Innerwear'); toggleMobileMenu();" class="block py-1 text-plum">Innerwear</a>
-      <a href="#products" onclick="filterProducts('Shapewear'); toggleMobileMenu();" class="block py-1 text-plum">Shapewear</a>
-      <a href="#products" onclick="filterProducts('Athleisure'); toggleMobileMenu();" class="block py-1 text-plum">Athleisure</a>
+      <div data-cats="mobile" class="space-y-3">
+        <a href="#products" onclick="filterProducts('Innerwear'); toggleMobileMenu();" class="block py-1 text-plum">Innerwear</a>
+        <a href="#products" onclick="filterProducts('Shapewear'); toggleMobileMenu();" class="block py-1 text-plum">Shapewear</a>
+        <a href="#products" onclick="filterProducts('Athleisure'); toggleMobileMenu();" class="block py-1 text-plum">Athleisure</a>
+      </div>
       <a href="#products" onclick="filterProducts('All'); toggleMobileMenu();" class="block py-1 text-muted">Shop all</a>
     </div>
   </header>
@@ -257,13 +259,13 @@
       <span class="mx-6">Discreet packaging</span><span class="opacity-40">·</span>
       <span class="mx-6">Free size exchange</span><span class="opacity-40">·</span>
       <span class="mx-6">Made for Indian summers</span><span class="opacity-40">·</span>
-      <span class="mx-6">Buy 2 · save more</span><span class="opacity-40">·</span>
+      <span data-offer><span class="mx-6">Buy 2 · save more</span><span class="opacity-40">·</span></span>
       <span class="mx-6">Seamless fit</span><span class="opacity-40">·</span>
       <!-- Duplicate for seamless loop -->
       <span class="mx-6">Discreet packaging</span><span class="opacity-40">·</span>
       <span class="mx-6">Free size exchange</span><span class="opacity-40">·</span>
       <span class="mx-6">Made for Indian summers</span><span class="opacity-40">·</span>
-      <span class="mx-6">Buy 2 · save more</span><span class="opacity-40">·</span>
+      <span data-offer><span class="mx-6">Buy 2 · save more</span><span class="opacity-40">·</span></span>
       <span class="mx-6">Seamless fit</span><span class="opacity-40">·</span>
     </div>
   </div>
@@ -284,8 +286,8 @@
     </div>
 
     <!-- Product Cards Container -->
-    <div id="productGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-7">
-      <!-- Rendered dynamically by JS -->
+    <div id="productGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-7 min-h-[28rem]">
+      <!-- Filled from the admin panel -->
     </div>
   </section>
 
@@ -431,6 +433,32 @@
     </div>
   </section>
 
+  <!-- INQUIRY FORM -->
+  <section id="contact" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-20 sm:pb-28 scroll-mt-24">
+    <div class="bg-blush rounded-2xl border border-hairline p-6 sm:p-12 lg:p-16 grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-16">
+      <div>
+        <h2 class="font-serif text-[2.6rem] sm:text-6xl leading-[1.02] font-normal text-plum">
+          Questions? <span class="italic">Just ask.</span>
+        </h2>
+        <p class="text-muted text-sm sm:text-base leading-relaxed max-w-sm mt-5">
+          Not sure about a size, or want to know more about a piece? Leave your number and we will get back to you.
+        </p>
+      </div>
+      <form id="inquiryForm" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <label class="block text-xs text-muted space-y-1"><span>Your name</span><input name="name" required maxlength="100" autocomplete="name" class="w-full bg-white/70 border border-hairline rounded-xl px-4 py-3 text-base text-plum focus:outline-none focus:border-plum" /></label>
+        <label class="block text-xs text-muted space-y-1"><span>Mobile number</span><input name="phone" required type="tel" inputmode="numeric" autocomplete="tel-national" pattern="[6-9][0-9]{9}" maxlength="10" title="10-digit mobile number" class="w-full bg-white/70 border border-hairline rounded-xl px-4 py-3 text-base text-plum focus:outline-none focus:border-plum" /></label>
+        <label class="block text-xs text-muted space-y-1"><span>Email (optional)</span><input name="email" type="email" maxlength="200" autocomplete="email" class="w-full bg-white/70 border border-hairline rounded-xl px-4 py-3 text-base text-plum focus:outline-none focus:border-plum" /></label>
+        <label class="block text-xs text-muted space-y-1"><span>About (optional)</span><select id="inquiryProduct" name="product" class="w-full bg-white/70 border border-hairline rounded-xl px-4 py-3 text-base text-plum focus:outline-none focus:border-plum"><option value="">General question</option></select></label>
+        <label class="block text-xs text-muted space-y-1 sm:col-span-2"><span>Your question</span><textarea name="message" required maxlength="2000" rows="4" class="w-full bg-white/70 border border-hairline rounded-xl px-4 py-3 text-base text-plum focus:outline-none focus:border-plum"></textarea></label>
+        <input name="website" tabindex="-1" autocomplete="off" aria-hidden="true" class="hidden" />
+        <div class="sm:col-span-2 flex flex-wrap items-center gap-4">
+          <button id="inquiryBtn" class="bg-plum text-white px-7 py-3.5 rounded-full text-sm font-medium hover:bg-plum/85 transition-colors disabled:opacity-40">Send question</button>
+          <p id="inquiryResult" role="status" class="text-sm text-plum"></p>
+        </div>
+      </form>
+    </div>
+  </section>
+
   <!-- 9. FOOTER -->
   <footer class="relative bg-plum text-ivory overflow-hidden pt-16 sm:pt-20 pb-8 border-t border-white/10">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
@@ -452,9 +480,11 @@
         <!-- Middle: SHOP -->
         <div class="md:col-span-3 space-y-3">
           <p class="text-[11px] tracking-[0.2em] uppercase text-white/40 mb-4">SHOP</p>
-          <a href="#products" onclick="filterProducts('Innerwear')" class="block text-sm text-white/80 hover:text-white transition-colors">Innerwear</a>
-          <a href="#products" onclick="filterProducts('Shapewear')" class="block text-sm text-white/80 hover:text-white transition-colors">Shapewear</a>
-          <a href="#products" onclick="filterProducts('Athleisure')" class="block text-sm text-white/80 hover:text-white transition-colors">Athleisure</a>
+          <div data-cats="footer" class="space-y-3">
+            <a href="#products" onclick="filterProducts('Innerwear')" class="block text-sm text-white/80 hover:text-white transition-colors">Innerwear</a>
+            <a href="#products" onclick="filterProducts('Shapewear')" class="block text-sm text-white/80 hover:text-white transition-colors">Shapewear</a>
+            <a href="#products" onclick="filterProducts('Athleisure')" class="block text-sm text-white/80 hover:text-white transition-colors">Athleisure</a>
+          </div>
         </div>
 
         <!-- Right: CARE & POLICIES -->
@@ -464,13 +494,15 @@
           <a href="#" onclick="showToast('Free 7-day size exchange on all unworn pieces.'); return false;" class="block text-sm text-white/80 hover:text-white transition-colors">Refund &amp; Size Exchange</a>
           <a href="#" onclick="showToast('Your privacy is protected with 100% discreet billing & packaging.'); return false;" class="block text-sm text-white/80 hover:text-white transition-colors">Privacy Policy</a>
           <a href="#" onclick="showToast('Terms of Service © 2026 Poise &amp; Plush.'); return false;" class="block text-sm text-white/80 hover:text-white transition-colors">Terms of Service</a>
+          <a href="#contact" class="block text-sm text-white/80 hover:text-white transition-colors">Contact us</a>
+          <div id="contactLinks" class="space-y-3"></div>
         </div>
       </div>
 
       <!-- Bottom Bar -->
       <div class="flex flex-col sm:flex-row items-center justify-between gap-2 pt-8 border-t border-white/10 text-xs text-white/45">
         <p>© 2026 Poise &amp; Plush. All rights reserved.</p>
-        <a href="#" onclick="showToast('Store admin portal is restricted.'); return false;" class="hover:text-white transition-colors">Store admin</a>
+        <a href="/admin/" rel="nofollow" class="hover:text-white transition-colors">Store admin</a>
       </div>
     </div>
 
@@ -539,6 +571,22 @@
     </div>
   </div>
 
+  <!-- PRODUCT DETAILS MODAL -->
+  <div id="productModal" onclick="if (event.target === this) closeModal('productModal')" class="fixed inset-0 z-40 hidden items-center justify-center bg-plum/60 backdrop-blur-sm p-4" role="dialog" aria-modal="true" aria-label="Product details">
+    <div id="productDetails" class="bg-ivory rounded-2xl max-w-4xl w-full max-h-full overflow-y-auto border border-hairline shadow-2xl"></div>
+  </div>
+
+  <!-- DUMMY PAYMENT MODAL: used only until Razorpay keys are added -->
+  <div id="demoModal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-plum/60 backdrop-blur-sm p-4" role="dialog" aria-modal="true" aria-labelledby="demoTitle">
+    <div class="bg-ivory rounded-2xl max-w-md w-full p-8 text-center border border-hairline shadow-2xl space-y-4">
+      <h3 id="demoTitle" class="font-serif text-3xl text-plum">Test payment</h3>
+      <p class="text-sm text-muted leading-relaxed">This is a dummy payment screen. No money is taken and nothing will be shipped.</p>
+      <p id="demoAmount" class="text-sm font-medium text-plum bg-blush/60 py-2.5 px-4 rounded-xl"></p>
+      <button id="demoPay" class="w-full bg-plum text-white py-3.5 rounded-full text-sm font-medium hover:bg-plum/90 transition-colors disabled:opacity-40">Pretend payment worked</button>
+      <button id="demoFail" class="w-full border border-plum/25 text-plum py-3.5 rounded-full text-sm font-medium hover:border-plum transition-colors">Pretend payment failed</button>
+    </div>
+  </div>
+
   <!-- DELIVERY DETAILS MODAL -->
   <div id="deliveryModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-plum/60 backdrop-blur-sm p-4" role="dialog" aria-modal="true" aria-labelledby="deliveryTitle">
     <form id="deliveryForm" class="bg-ivory rounded-2xl max-w-md w-full max-h-full overflow-y-auto p-6 sm:p-8 border border-hairline shadow-2xl space-y-5">
@@ -555,6 +603,7 @@
           <label class="block text-xs text-muted space-y-1 "><span>City</span><input name="city" required maxlength="200" autocomplete="address-level2" class="w-full bg-white/60 border border-hairline rounded-xl px-4 py-3 text-base text-plum focus:outline-none focus:border-plum" /></label>
           <label class="block text-xs text-muted space-y-1 col-span-2"><span>State</span><select id="stateSelect" name="state" required autocomplete="address-level1" class="w-full bg-white/60 border border-hairline rounded-xl px-4 py-3 text-base text-plum focus:outline-none focus:border-plum"><option value="">Choose a state</option></select></label>
       </div>
+      <p id="testNote" class="hidden text-sm text-plum bg-blush py-2.5 px-4 rounded-xl">Test mode: no money is taken and nothing will be shipped.</p>
       <p id="deliveryError" role="alert" class="text-sm text-red-800"></p>
       <button id="payBtn" class="w-full bg-plum text-white py-3.5 rounded-full text-sm font-medium hover:bg-plum/90 transition-colors disabled:opacity-40"></button>
     </form>
@@ -578,74 +627,121 @@
 
   <!-- APPLICATION SCRIPT -->
   <script type="module">
-    import { PRODUCTS, SIZES, STATES, STORE, productById } from './shop/catalog.js';
-    import { parseLines, quote } from './shop/pricing.js';
+    import { loadShop } from './shop/load.js';
+    import { createPricing, rupees } from './shop/pricing.js';
+    import { STATES } from './shop/states.js';
 
     const BAG_KEY = 'poise-and-plush-bag';
-    const rupees = (n) => `₹${n.toLocaleString('en-IN')}`;
-    const selectedSize = Object.fromEntries(PRODUCTS.map((p) => [p.id, 'M']));
+    const NO_IMAGE = 'https://placehold.co/600x750/F5E7E6/75585E?text=Poise+%26+Plush';
+    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+    const inStock = (s) => s.stock === null || s.stock > 0;
+
+    let products = [];
+    let settings = { categories: [], whatsapp: '' };
+    let shop = createPricing([], []);
+    let selectedSize = {};
     let currentCategory = 'All';
     let cart = [];
-    try {
-      cart = parseLines(JSON.parse(localStorage.getItem(BAG_KEY))) ?? [];
-    } catch {}
+
+    // Shows a photo, or a plain placeholder if it cannot be loaded
+    const photo = (src, alt, cls) => `<img src="${esc(src || NO_IMAGE)}" onerror="this.onerror=null;this.src='${NO_IMAGE}'" alt="${esc(alt)}" class="${cls}" />`;
+    const priceLine = (p) => `
+      <span class="text-base font-medium text-plum">${rupees(p.price)}</span>
+      ${p.mrp ? `<s class="text-xs text-muted">${rupees(p.mrp)}</s>` : ''}
+      <span class="text-[11px] text-muted">${esc(shop.offerText(p.id))}</span>`;
+    const sizePills = (p) => `
+      <div class="flex flex-wrap items-center gap-1.5">
+        ${p.sizes.map((s, i) => `
+          <button
+            onclick="selectSize('${p.id}', ${i})"
+            ${inStock(s) ? '' : 'disabled title="Sold out"'}
+            aria-pressed="${selectedSize[p.id] === s.size}"
+            class="flex-1 min-w-[2.6rem] px-1 py-1.5 text-[11px] rounded-lg border transition-colors ${!inStock(s) ? 'line-through text-muted/50 border-hairline cursor-not-allowed' : selectedSize[p.id] === s.size ? 'bg-plum text-white border-plum' : 'bg-transparent text-muted border-hairline hover:border-plum'}"
+          >${esc(s.size)}</button>
+        `).join('')}
+      </div>`;
+    const buyButtons = (p) => `
+      <div class="flex gap-2">
+        <button
+          onclick="addToCart('${p.id}')"
+          ${selectedSize[p.id] ? '' : 'disabled'}
+          class="flex-1 bg-plum text-white py-3 rounded-full text-xs font-medium whitespace-nowrap border border-plum hover:bg-plum/85 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+        >
+          ${selectedSize[p.id] ? 'Add to Bag' : 'Sold out'}
+        </button>
+        <button
+          onclick="orderOnWhatsApp('${p.id}')"
+          aria-label="Ask about ${esc(p.name)} on WhatsApp"
+          class="flex-1 inline-flex items-center justify-center gap-1.5 text-[#17663A] py-3 rounded-full text-xs font-medium whitespace-nowrap border border-[#17663A]/40 hover:bg-[#17663A] hover:text-white transition-colors"
+        >
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5h16v11H10.5L6 20v-3.5H4z" /><path d="M8 9.5h8M8 12.5h5" /></svg>
+          WhatsApp
+        </button>
+      </div>`;
 
     // Render Product Grid
     function renderProducts() {
-      const grid = document.getElementById('productGrid');
-      const filtered = currentCategory === 'All'
-        ? PRODUCTS
-        : PRODUCTS.filter(p => p.category === currentCategory);
-
-      grid.innerHTML = filtered.map(p => `
+      const shown = products.filter((p) => currentCategory === 'All' || p.category === currentCategory);
+      document.getElementById('productGrid').innerHTML = shown.map((p) => `
         <article class="group flex flex-col justify-between bg-ivory border border-hairline rounded-2xl overflow-hidden hover:shadow-md transition-all duration-300">
           <div>
-            <div class="relative aspect-[4/5] bg-blush overflow-hidden">
-              <img src="${p.img}" onerror="this.src='https://placehold.co/600x750/F5E7E6/75585E?text=Poise+%26+Plush'" alt="${p.name}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
-              <span class="absolute top-3 left-3 bg-ivory/90 backdrop-blur text-plum text-[10px] tracking-[0.12em] uppercase px-2.5 py-1 rounded-full border border-hairline">${p.badge}</span>
-            </div>
+            <button onclick="openProduct('${p.id}')" class="block w-full text-left relative aspect-[4/5] bg-blush overflow-hidden" aria-label="View ${esc(p.name)}">
+              ${photo(p.images[0], p.name, 'w-full h-full object-cover group-hover:scale-105 transition-transform duration-500')}
+              ${p.badge ? `<span class="absolute top-3 left-3 bg-ivory/90 backdrop-blur text-plum text-[10px] tracking-[0.12em] uppercase px-2.5 py-1 rounded-full border border-hairline">${esc(p.badge)}</span>` : ''}
+            </button>
             <div class="p-5 space-y-2">
-              <div class="flex items-start justify-between gap-2">
-                <h3 class="font-serif text-2xl leading-tight text-plum">${p.name}</h3>
-              </div>
-              <p class="text-xs text-muted leading-relaxed">${p.note}</p>
-              <div class="flex items-baseline gap-2 pt-1">
-                <span class="text-base font-medium text-plum">₹${p.price.toLocaleString('en-IN')}</span>
-                <span class="text-[11px] text-muted">${p.pairText}</span>
-              </div>
+              <h3 class="font-serif text-2xl leading-tight text-plum"><button onclick="openProduct('${p.id}')" class="text-left">${esc(p.name)}</button></h3>
+              <p class="text-xs text-muted leading-relaxed">${esc(p.note)}</p>
+              <div class="flex flex-wrap items-baseline gap-x-2 pt-1">${priceLine(p)}</div>
             </div>
           </div>
-
-          <div class="px-5 pb-5 space-y-3">
-            <!-- Size Pills -->
-            <div class="flex items-center gap-1.5">
-              ${SIZES.map(sz => `
-                <button
-                  onclick="selectSize('${p.id}', '${sz}')"
-                  class="flex-1 py-1.5 text-[11px] rounded-lg border transition-colors ${selectedSize[p.id] === sz ? 'bg-plum text-white border-plum' : 'bg-transparent text-muted border-hairline hover:border-plum'}"
-                >${sz}</button>
-              `).join('')}
-            </div>
-
-            <div class="flex gap-2">
-              <button
-                onclick="addToCart('${p.id}')"
-                class="flex-1 bg-plum text-white py-3 rounded-full text-xs font-medium whitespace-nowrap border border-plum hover:bg-plum/85 transition-colors"
-              >
-                Add to Bag
-              </button>
-              <button
-                onclick="orderOnWhatsApp('${p.id}')"
-                aria-label="Order ${p.name} on WhatsApp"
-                class="flex-1 inline-flex items-center justify-center gap-1.5 text-[#17663A] py-3 rounded-full text-xs font-medium whitespace-nowrap border border-[#17663A]/40 hover:bg-[#17663A] hover:text-white transition-colors"
-              >
-                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5h16v11H10.5L6 20v-3.5H4z" /><path d="M8 9.5h8M8 12.5h5" /></svg>
-                WhatsApp
-              </button>
-            </div>
-          </div>
+          <div class="px-5 pb-5 space-y-3">${sizePills(p)}${buyButtons(p)}</div>
         </article>
-      `).join('');
+      `).join('') || '<p class="text-muted col-span-full py-10">New pieces are on their way. Please check back soon.</p>';
+    }
+
+    // Product details with all photos
+    let openId = null;
+    let openPhoto = 0;
+    function openProduct(id, photoIndex = 0) {
+      const p = shop.productById(id);
+      openId = id;
+      openPhoto = photoIndex;
+      document.getElementById('productDetails').innerHTML = `
+        <div class="grid grid-cols-1 md:grid-cols-2">
+          <div class="bg-blush">
+            <div class="aspect-[4/5]">${photo(p.images[photoIndex], p.name, 'w-full h-full object-cover')}</div>
+            ${p.images.length > 1 ? `<div class="flex gap-2 p-3 overflow-x-auto">${p.images.map((src, i) => `
+              <button onclick="openProduct('${id}', ${i})" aria-label="Photo ${i + 1}" class="w-14 h-[70px] shrink-0 rounded-lg overflow-hidden border ${i === photoIndex ? 'border-plum' : 'border-hairline'}">${photo(src, '', 'w-full h-full object-cover')}</button>`).join('')}</div>` : ''}
+          </div>
+          <div class="p-6 sm:p-8 space-y-5">
+            <div class="flex items-start justify-between gap-4">
+              <h3 class="font-serif text-4xl leading-none text-plum">${esc(p.name)}</h3>
+              <button onclick="closeModal('productModal')" class="p-2 -mt-2 -mr-2 text-muted hover:text-plum" aria-label="Close">✕</button>
+            </div>
+            <div class="flex flex-wrap items-baseline gap-x-2">${priceLine(p)}</div>
+            <p class="text-sm text-muted leading-relaxed">${esc(p.note)}</p>
+            ${p.description ? `<p class="text-sm text-plum/90 leading-relaxed whitespace-pre-line">${esc(p.description)}</p>` : ''}
+            ${sizePills(p)}${buyButtons(p)}
+          </div>
+        </div>`;
+      openModal('productModal');
+    }
+
+    // Menus, tabs and footer follow the categories set in the admin panel
+    function renderCategories() {
+      const link = (c, cls, extra = '') => `<a href="#products" data-cat="${esc(c)}" onclick="filterProducts(this.dataset.cat);${extra}" class="${cls}">${esc(c)}</a>`;
+      const styles = {
+        top: ['hover:text-plum transition-colors'],
+        mobile: ['block py-1 text-plum', 'toggleMobileMenu()'],
+        footer: ['block text-sm text-white/80 hover:text-white transition-colors'],
+      };
+      document.querySelectorAll('[data-cats]').forEach((el) => {
+        el.innerHTML = settings.categories.map((c) => link(c, ...styles[el.dataset.cats])).join('');
+      });
+      document.getElementById('filterTabs').innerHTML = ['All', ...settings.categories]
+        .map((c) => `<button onclick="filterProducts(this.dataset.cat)" data-cat="${esc(c)}" class="filter-tab"></button>`).join('');
+      document.querySelectorAll('.filter-tab').forEach((b) => { b.textContent = b.dataset.cat; });
     }
 
     function filterProducts(cat) {
@@ -660,49 +756,54 @@
       renderProducts();
     }
 
-    function selectSize(productId, size) {
-      selectedSize[productId] = size;
+    function selectSize(productId, index) {
+      selectedSize[productId] = shop.productById(productId).sizes[index].size;
       renderProducts();
+      if (openId === productId && !document.getElementById('productModal').classList.contains('hidden')) openProduct(productId, openPhoto);
     }
 
-    function addLines(items) {
-      const next = parseLines([...cart, ...items]);
-      if (!next) {
-        showToast(`An order can hold up to ${STORE.maxItems} pieces.`);
-        return false;
+    /** Replaces the bag if everything in it can be bought, otherwise says why not. */
+    function setCart(next) {
+      if (next.length) {
+        const { lines, error } = shop.check(next);
+        if (error) {
+          showToast(error);
+          renderCart();
+          return false;
+        }
+        next = lines;
       }
       cart = next;
       renderCart();
-      openCart();
       return true;
     }
 
     function addToCart(productId) {
       const size = selectedSize[productId];
-      if (addLines([{ id: productId, size, qty: 1 }])) showToast(`${productById(productId).name} (${size}) added to bag.`);
+      if (!setCart([...cart, { id: productId, size, qty: 1 }])) return;
+      closeModal('productModal');
+      openCart();
+      showToast(`${shop.productById(productId).name} (${size}) added to bag.`);
     }
 
     // Opens a WhatsApp chat with the piece, size and price already written.
     function orderOnWhatsApp(productId) {
-      if (!STORE.whatsapp) return showToast('WhatsApp ordering is opening soon.');
-      const p = productById(productId);
-      const text = `Hi Poise & Plush, I'd like to order the ${p.name} in size ${selectedSize[productId]} (${rupees(p.price)}).`;
-      window.open(`https://wa.me/${STORE.whatsapp}?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
+      if (!settings.whatsapp) return showToast('WhatsApp ordering is opening soon.');
+      const p = shop.productById(productId);
+      const size = selectedSize[productId];
+      const text = `Hi Poise & Plush, I'd like to order the ${p.name}${size ? ` in size ${size}` : ''} (${rupees(p.price)}).`;
+      window.open(`https://wa.me/${settings.whatsapp}?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
     }
 
     function updateQty(index, delta) {
-      const next = cart.map((l, i) => (i === index ? { ...l, qty: l.qty + delta } : l)).filter((l) => l.qty > 0);
-      if (next.length && !parseLines(next)) return showToast(`An order can hold up to ${STORE.maxItems} pieces.`);
-      cart = next;
-      renderCart();
+      setCart(cart.map((l, i) => (i === index ? { ...l, qty: l.qty + delta } : l)).filter((l) => l.qty > 0));
     }
 
     function splitSize(index, size) {
       // Changing size moves one piece at a time, so a pair can be two different sizes.
       const line = cart[index];
       const rest = cart.map((l, i) => (i === index ? { ...l, qty: l.qty - 1 } : l)).filter((l) => l.qty > 0);
-      cart = parseLines([...rest, { id: line.id, size, qty: 1 }]);
-      renderCart();
+      setCart([...rest, { id: line.id, size, qty: 1 }]);
     }
 
     function renderCart() {
@@ -712,7 +813,7 @@
       const totalEl = document.getElementById('cartTotal');
       const checkoutBtn = document.getElementById('checkoutBtn');
 
-      const q = quote(cart);
+      const q = shop.quote(cart);
       try {
         localStorage.setItem(BAG_KEY, JSON.stringify(cart));
       } catch {}
@@ -723,7 +824,7 @@
       checkoutBtn.disabled = cart.length === 0;
       document.getElementById('offerRows').innerHTML = q.offers.map((o) => `
         <div class="flex justify-between text-plum font-medium">
-          <span>${o.name}${o.times > 1 ? ` × ${o.times}` : ''}</span>
+          <span>${esc(o.name)}${o.times > 1 ? ` × ${o.times}` : ''}</span>
           <span>−${rupees(o.saving)}</span>
         </div>
       `).join('');
@@ -740,16 +841,16 @@
       }
 
       container.innerHTML = cart.map((line, i) => {
-        const item = productById(line.id);
+        const item = shop.productById(line.id);
         return `
         <div class="flex gap-4 pb-5 border-b border-hairline">
-          <img src="${item.img}" alt="${item.name}" class="w-18 h-24 w-[72px] object-cover rounded-xl bg-blush border border-hairline shrink-0" />
+          ${photo(item.images[0], item.name, 'h-24 w-[72px] object-cover rounded-xl bg-blush border border-hairline shrink-0')}
           <div class="flex-1 flex flex-col justify-between">
             <div>
-              <h4 class="font-serif text-lg leading-tight text-plum">${item.name}</h4>
+              <h4 class="font-serif text-lg leading-tight text-plum">${esc(item.name)}</h4>
               <label class="text-xs text-muted mt-0.5 block">Size:
-                <select onchange="splitSize(${i}, this.value)" class="bg-transparent text-plum py-1 cursor-pointer" aria-label="Size for ${item.name}">
-                  ${SIZES.map((s) => `<option${s === line.size ? ' selected' : ''}>${s}</option>`).join('')}
+                <select onchange="splitSize(${i}, this.value)" class="bg-transparent text-plum py-1 cursor-pointer" aria-label="Size for ${esc(item.name)}">
+                  ${item.sizes.map((s) => `<option value="${esc(s.size)}"${s.size === line.size ? ' selected' : ''}${inStock(s) ? '' : ' disabled'}>${esc(s.size)}</option>`).join('')}
                 </select>
               </label>
             </div>
@@ -840,17 +941,46 @@
       document.body.append(s);
     });
 
+    let payMode = 'demo';
     async function handleCheckout() {
       if (cart.length === 0) return;
-      const open = await fetch('/api/status').then((r) => r.json()).then((s) => s.open).catch(() => false);
-      const { total } = quote(cart);
+      const status = await fetch('/api/status').then((r) => r.json()).catch(() => ({ open: false }));
+      const { total } = shop.quote(cart);
       closeCart();
-      if (!open) {
-        return showResult('Opening soon', 'Online payment is not connected yet, so no order was placed and nothing was charged. Your bag is saved.', `Bag total: ${rupees(total)}`);
+      if (!status.open) {
+        return showResult('Ordering is paused', 'We are not taking online orders right now, so nothing was charged. Your bag is saved.', `Bag total: ${rupees(total)}`);
       }
+      payMode = status.mode;
+      document.getElementById('testNote').classList.toggle('hidden', payMode === 'live');
       document.getElementById('deliveryError').textContent = '';
-      document.getElementById('payBtn').textContent = `Pay ${rupees(total)}`;
+      document.getElementById('payBtn').textContent = payMode === 'live' ? `Pay ${rupees(total)}` : `Continue to test payment · ${rupees(total)}`;
       openModal('deliveryModal');
+    }
+
+    // Dummy payment screen, shown until Razorpay keys are added
+    function demoPayment(order) {
+      return new Promise((done) => {
+        document.getElementById('demoAmount').textContent = `Order ${order.orderNumber} · ${rupees(order.total)}`;
+        const finish = (worked) => { closeModal('demoModal'); done(worked); };
+        document.getElementById('demoPay').onclick = () => finish(true);
+        document.getElementById('demoFail').onclick = () => finish(false);
+        openModal('demoModal');
+      });
+    }
+    async function paid(order, confirm) {
+      closeModal('deliveryModal');
+      // A paid order must never look like an unpaid bag, so empty it either way.
+      setCart([]);
+      try {
+        await confirm();
+        if (order.mode === 'live') {
+          showResult('Order Confirmed', 'Thank you for shopping with Poise & Plush. Your pieces will be shipped in discreet, plain packaging. Keep your order number for any size exchange.', `Order ${order.orderNumber} · Total Paid: ${rupees(order.total)}`);
+        } else {
+          showResult('Test order placed', 'This was a test. No money was taken and nothing will be shipped.', `Order ${order.orderNumber} · ${rupees(order.total)}`);
+        }
+      } catch {
+        showResult('Confirming your payment', 'This is taking longer than usual. Please don’t pay again. Keep your order number and contact us if you don’t hear back.', `Order ${order.orderNumber}`);
+      }
     }
 
     document.getElementById('stateSelect').append(...STATES.map((s) => new Option(s, s)));
@@ -862,11 +992,17 @@
       btn.disabled = true;
       error.textContent = '';
       try {
-        await loadRazorpay();
-        const order = await post('/api/order', { lines: cart, customer, expectedTotal: quote(cart).total });
+        if (payMode !== 'demo') await loadRazorpay();
+        const order = await post('/api/order', { lines: cart, customer, expectedTotal: shop.quote(cart).total });
+        if (order.mode === 'demo') {
+          if (await demoPayment(order)) await paid(order, () => post('/api/demo-pay', { paymentOrderId: order.paymentOrderId }));
+          else error.textContent = 'That payment didn’t go through. You can try again.';
+          btn.disabled = false;
+          return;
+        }
         const pay = new window.Razorpay({
           key: order.keyId,
-          order_id: order.razorpayOrderId,
+          order_id: order.paymentOrderId,
           amount: order.total * 100,
           currency: 'INR',
           name: 'Poise & Plush',
@@ -876,18 +1012,9 @@
           method: { upi: true, card: true, netbanking: true, wallet: false, emi: false, paylater: false },
           theme: { color: '#3B0F20' },
           modal: { ondismiss: () => { btn.disabled = false; } },
-          handler: async (result) => {
+          handler: (result) => {
             btn.disabled = false;
-            closeModal('deliveryModal');
-            // Paid money must never look like an unpaid bag, so empty it either way.
-            cart = [];
-            renderCart();
-            try {
-              await post('/api/verify', result);
-              showResult('Order Confirmed', 'Thank you for shopping with Poise & Plush. Your pieces will be shipped in discreet, plain packaging. Keep your order number for any size exchange.', `Order ${order.orderNumber} · Total Paid: ${rupees(order.total)}`);
-            } catch {
-              showResult('Confirming your payment', 'This is taking longer than usual. Please don’t pay again. Keep your order number and contact us if you don’t hear back.', `Order ${order.orderNumber}`);
-            }
+            paid(order, () => post('/api/verify', result));
           },
         });
         pay.on('payment.failed', () => { error.textContent = 'That payment didn’t go through. You can try again.'; });
@@ -896,6 +1023,24 @@
         error.textContent = err.message;
         btn.disabled = false;
       }
+    });
+
+    // Inquiry form
+    document.getElementById('inquiryForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const form = e.currentTarget;
+      const btn = document.getElementById('inquiryBtn');
+      const result = document.getElementById('inquiryResult');
+      btn.disabled = true;
+      result.textContent = '';
+      try {
+        await post('/api/inquiry', Object.fromEntries(new FormData(form)));
+        form.reset();
+        result.textContent = 'Thank you. We have your question and will get back to you.';
+      } catch (err) {
+        result.textContent = err.message;
+      }
+      btn.disabled = false;
     });
 
     // Toast Notification
@@ -914,13 +1059,48 @@
 
     // Buttons in the page call these by name
     Object.assign(window, {
-      filterProducts, selectSize, addToCart, orderOnWhatsApp, updateQty, splitSize, renderCart, toggleMobileMenu,
+      filterProducts, selectSize, addToCart, orderOnWhatsApp, updateQty, splitSize, toggleMobileMenu, openProduct,
       openVideoModal, closeVideoModal, handleCheckout, closeModal, closeCheckoutModal, showToast,
     });
 
-    // Initialize
-    renderProducts();
-    renderCart();
+    // Load the shop
+    async function start() {
+      const grid = document.getElementById('productGrid');
+      let data;
+      try {
+        data = await loadShop();
+      } catch (err) {
+        console.error(err);
+        grid.innerHTML = '<div class="col-span-full py-10 space-y-4"><p class="text-muted">The collection could not load. Please check your connection.</p><button onclick="location.reload()" class="bg-plum text-white px-7 py-3 rounded-full text-sm font-medium">Try again</button></div>';
+        return;
+      }
+      ({ products, settings } = data);
+      shop = createPricing(products, data.offers);
+      selectedSize = Object.fromEntries(products.map((p) => {
+        const open = p.sizes.filter(inStock);
+        return [p.id, (open.find((s) => s.size === 'M') ?? open[0])?.size];
+      }));
+      try {
+        const saved = JSON.parse(localStorage.getItem(BAG_KEY));
+        if (Array.isArray(saved)) cart = saved.filter((l) => shop.check([l]).lines);
+        cart = shop.check(cart).lines ?? [];
+      } catch {}
+
+      const bar = document.getElementById('announcement');
+      bar.textContent = settings.announcement;
+      bar.parentElement.classList.toggle('hidden', !settings.announcement);
+      document.querySelectorAll('[data-offer]').forEach((el) => el.classList.toggle('hidden', !shop.hasOffers));
+      document.getElementById('inquiryProduct').append(...products.map((p) => new Option(p.name, p.name)));
+      const contact = (href, label) => `<a href="${esc(href)}" class="block text-sm text-white/80 hover:text-white transition-colors">${esc(label)}</a>`;
+      document.getElementById('contactLinks').innerHTML =
+        (settings.phone ? contact(`tel:${settings.phone}`, settings.phone) : '') +
+        (settings.email ? contact(`mailto:${settings.email}`, settings.email) : '') +
+        (settings.whatsapp ? contact(`https://wa.me/${settings.whatsapp}`, 'WhatsApp') : '');
+      renderCategories();
+      filterProducts('All');
+      renderCart();
+    }
+    start();
   </script>
 </body>
 </html>

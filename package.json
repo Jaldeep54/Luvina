@@ -8,8 +8,5 @@
   },
   "engines": {
     "node": ">=22"
-  },
-  "dependencies": {
-    "@supabase/supabase-js": "^2.121.0"
   }
 }
