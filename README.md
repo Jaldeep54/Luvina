@@ -1,6 +1,6 @@
-# LUVINA
+# Poise & Plush
 
-The LUVINA online store: one page (`index.html`), with offer pricing, Razorpay payments and orders saved in Supabase.
+The Poise & Plush online store: one page (`index.html`), with offer pricing, Razorpay payments and orders saved in Supabase.
 
 ## Put it online
 
@@ -31,6 +31,7 @@ In `items`, p1 is the bra, p2 the brief, p3 the yoga set and p4 the camisole set
 | What | File |
 | --- | --- |
 | Prices, products, offers, delivery charge | `shop/catalog.js` |
-| Page text, layout, photos | `index.html` |
+| Logo files | `assets/` |
+| Page text, layout, colours, photos | `index.html` |
 
 If you change a combo price, change it in both files. `npm test` checks that they match.

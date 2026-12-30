@@ -11,7 +11,7 @@ export const db = () =>
 
 export function newOrderNumber() {
   const letters = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
-  return 'LV-' + Array.from({ length: 8 }, () => letters[randomInt(letters.length)]).join('');
+  return 'PP-' + Array.from({ length: 8 }, () => letters[randomInt(letters.length)]).join('');
 }
 
 async function razorpay(path, body) {
