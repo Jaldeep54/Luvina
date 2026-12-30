@@ -40,7 +40,7 @@ function bestOffers(counts) {
 }
 
 /** The only place totals are worked out. The bag shows it; the server recalculates it before charging. */
-export function quote(lines, upi) {
+export function quote(lines) {
   const counts = {};
   let count = 0;
   let subtotal = 0;
@@ -53,6 +53,5 @@ export function quote(lines, upi) {
   const offerSaving = offers.reduce((n, o) => n + o.saving, 0);
   const goods = subtotal - offerSaving;
   const shipping = !count || goods >= STORE.freeShippingFrom ? 0 : STORE.shippingFee;
-  const upiDiscount = count && upi ? STORE.upiDiscount : 0;
-  return { count, subtotal, offers, offerSaving, goods, shipping, upiDiscount, total: goods + shipping - upiDiscount };
+  return { count, subtotal, offers, offerSaving, goods, shipping, total: goods + shipping };
 }

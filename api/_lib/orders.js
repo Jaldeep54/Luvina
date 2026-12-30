@@ -40,7 +40,7 @@ export function signatureMatches(body, signature, secretName) {
 export async function settle(paymentId, razorpayOrderId) {
   const { data: order, error } = await db()
     .from('orders')
-    .select('id, total, status, payment_method')
+    .select('id, total, status')
     .eq('razorpay_order_id', razorpayOrderId)
     .maybeSingle();
   if (error) throw error;
@@ -59,7 +59,7 @@ export async function settle(paymentId, razorpayOrderId) {
       status: 'paid',
       razorpay_payment_id: p.id,
       paid_at: new Date().toISOString(),
-      note: order.payment_method === 'upi' && p.method !== 'upi' ? `UPI discount given but paid by ${p.method}` : null,
+      payment_method: p.method,
     })
     .eq('id', order.id)
     .eq('status', 'pending');

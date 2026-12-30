@@ -84,10 +84,6 @@
       animation: fadeUp 0.7s ease-out forwards;
     }
 
-    /* Satin sheen taken from the ribbons in the logo */
-    .satin {
-      background: linear-gradient(112deg, #2C0917 0%, #3B0F20 34%, #702F3E 62%, #4A1628 78%, #2C0917 100%);
-    }
     /* Arch shape from the logo's double P */
     .arch { border-radius: 50% 50% 1rem 1rem / 40% 40% 1rem 1rem; }
     @media (min-width: 640px) { .arch { border-radius: 50% 50% 1rem 1rem / 41.67% 41.67% 1rem 1rem; } }
@@ -121,7 +117,7 @@
 
   <!-- 1. TOP ANNOUNCEMENT BAR -->
   <div class="bg-plum text-white text-[10px] sm:text-[11px] tracking-[0.2em] uppercase py-2.5 px-4 text-center font-medium">
-    BUY 2 FROM ₹1,699 <span class="mx-2 opacity-40">·</span> FREE SHIPPING OVER ₹1,499 <span class="mx-2 opacity-40">·</span> EXTRA ₹100 OFF ON UPI
+    BUY 2 FROM ₹1,699 <span class="mx-2 opacity-40">·</span> FREE SHIPPING OVER ₹1,499
   </div>
 
   <!-- 2. STICKY NAVIGATION HEADER -->
@@ -132,7 +128,6 @@
         <a href="#products" onclick="filterProducts('Innerwear')" class="hover:text-plum transition-colors">Innerwear</a>
         <a href="#products" onclick="filterProducts('Shapewear')" class="hover:text-plum transition-colors">Shapewear</a>
         <a href="#products" onclick="filterProducts('Athleisure')" class="hover:text-plum transition-colors">Athleisure</a>
-        <a href="#combos" class="hover:text-plum transition-colors">Combos</a>
       </nav>
 
       <!-- Mobile Menu Button -->
@@ -170,7 +165,6 @@
       <a href="#products" onclick="filterProducts('Innerwear'); toggleMobileMenu();" class="block py-1 text-plum">Innerwear</a>
       <a href="#products" onclick="filterProducts('Shapewear'); toggleMobileMenu();" class="block py-1 text-plum">Shapewear</a>
       <a href="#products" onclick="filterProducts('Athleisure'); toggleMobileMenu();" class="block py-1 text-plum">Athleisure</a>
-      <a href="#combos" onclick="toggleMobileMenu();" class="block py-1 text-plum">Combos</a>
       <a href="#products" onclick="filterProducts('All'); toggleMobileMenu();" class="block py-1 text-muted">Shop all</a>
     </div>
   </header>
@@ -200,15 +194,12 @@
         <!-- Pill Buttons -->
         <div class="flex flex-wrap items-center gap-3.5 pt-2">
           <a href="#products" class="inline-flex items-center gap-2 bg-plum text-white px-7 py-3.5 rounded-full text-sm font-medium hover:bg-plum/85 transition-all shadow-sm">
-            Shop the edit <span aria-hidden="true">→</span>
-          </a>
-          <a href="#combos" class="inline-flex items-center gap-2 bg-transparent text-plum border border-plum/25 px-7 py-3.5 rounded-full text-sm font-medium hover:border-plum transition-all">
-            Buy 2 · ₹1,699
+            Shop <span aria-hidden="true">→</span>
           </a>
         </div>
 
         <!-- Trust Strip -->
-        <div class="pt-6 border-t border-hairline grid grid-cols-2 sm:grid-cols-4 gap-4 text-[12px] text-muted">
+        <div class="pt-6 border-t border-hairline grid grid-cols-2 sm:grid-cols-3 gap-4 text-[12px] text-muted">
           <div class="flex items-center gap-2">
             <svg class="w-4 h-4 shrink-0 text-plum/70" fill="none" stroke="currentColor" stroke-width="1.3" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M21 7.5l-9-5.25L3 7.5m18 0l-9 5.25m9-5.25v9l-9 5.25M3 7.5l9 5.25M3 7.5v9l9 5.25m0-9v9" />
@@ -226,12 +217,6 @@
               <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0 3.181 3.183a8.25 8.25 0 0 0 13.803-3.7M4.031 9.865a8.25 8.25 0 0 1 13.803-3.7l3.181 3.182" />
             </svg>
             <span>Free size exchange</span>
-          </div>
-          <div class="flex items-center gap-2">
-            <svg class="w-4 h-4 shrink-0 text-plum/70" fill="none" stroke="currentColor" stroke-width="1.3" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M9.568 3H5.25A2.25 2.25 0 0 0 3 5.25v4.318c0 .597.237 1.17.659 1.591l9.581 9.581c.699.699 1.78.872 2.607.33a18.095 18.095 0 0 0 5.223-5.223c.542-.827.369-1.908-.33-2.607L11.16 3.66A2.25 2.25 0 0 0 9.568 3Z" />
-            </svg>
-            <span>₹100 off on UPI</span>
           </div>
         </div>
       </div>
@@ -283,112 +268,24 @@
     </div>
   </div>
 
-  <!-- 5. "THE FIRST FOUR." PRODUCT GRID -->
+  <!-- 5. PRODUCT COLLECTION -->
   <section id="products" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24">
-    <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10 pb-8 border-b border-hairline">
-      <div>
-        <h2 class="font-serif text-5xl sm:text-6xl leading-none font-normal text-plum">
-          The first<br /><span class="italic">four.</span>
-        </h2>
-      </div>
-      <div class="max-w-sm space-y-5">
-        <p class="text-muted text-sm leading-relaxed">
-          Four pieces to start with. Each one is built to be worn every day, and each one costs less in a pair.
-        </p>
-        <!-- Category Filter Tabs -->
-        <div class="flex flex-wrap gap-2" id="filterTabs">
-          <button onclick="filterProducts('All')" data-cat="All" class="filter-tab px-4 py-1.5 rounded-full text-xs font-medium bg-plum text-white border border-plum transition-all">All</button>
-          <button onclick="filterProducts('Innerwear')" data-cat="Innerwear" class="filter-tab px-4 py-1.5 rounded-full text-xs font-medium bg-transparent text-muted border border-hairline hover:border-plum transition-all">Innerwear</button>
-          <button onclick="filterProducts('Shapewear')" data-cat="Shapewear" class="filter-tab px-4 py-1.5 rounded-full text-xs font-medium bg-transparent text-muted border border-hairline hover:border-plum transition-all">Shapewear</button>
-          <button onclick="filterProducts('Athleisure')" data-cat="Athleisure" class="filter-tab px-4 py-1.5 rounded-full text-xs font-medium bg-transparent text-muted border border-hairline hover:border-plum transition-all">Athleisure</button>
-        </div>
+    <div class="mb-10 pb-8 border-b border-hairline space-y-8">
+      <h2 class="font-serif text-[2.6rem] sm:text-6xl leading-[1.02] font-normal text-plum">
+        Catch a look at our <span class="italic">premium collection.</span>
+      </h2>
+      <!-- Category Filter Tabs -->
+      <div class="flex flex-wrap gap-2" id="filterTabs">
+        <button onclick="filterProducts('All')" data-cat="All" class="filter-tab px-4 py-1.5 rounded-full text-xs font-medium bg-plum text-white border border-plum transition-all">All</button>
+        <button onclick="filterProducts('Innerwear')" data-cat="Innerwear" class="filter-tab px-4 py-1.5 rounded-full text-xs font-medium bg-transparent text-muted border border-hairline hover:border-plum transition-all">Innerwear</button>
+        <button onclick="filterProducts('Shapewear')" data-cat="Shapewear" class="filter-tab px-4 py-1.5 rounded-full text-xs font-medium bg-transparent text-muted border border-hairline hover:border-plum transition-all">Shapewear</button>
+        <button onclick="filterProducts('Athleisure')" data-cat="Athleisure" class="filter-tab px-4 py-1.5 rounded-full text-xs font-medium bg-transparent text-muted border border-hairline hover:border-plum transition-all">Athleisure</button>
       </div>
     </div>
 
     <!-- Product Cards Container -->
     <div id="productGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-7">
       <!-- Rendered dynamically by JS -->
-    </div>
-  </section>
-
-  <!-- 6. DARK "COMBO OFFERS" SECTION -->
-  <section id="combos" class="satin text-ivory py-16 sm:py-24">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="mb-12">
-        <p class="text-[11px] tracking-[0.22em] uppercase text-white/50 mb-3">COMBO OFFERS</p>
-        <h2 class="font-serif text-5xl sm:text-6xl lg:text-7xl leading-[0.95] font-normal">
-          Two is the<br /><span class="italic text-white/90">new one.</span>
-        </h2>
-      </div>
-
-      <!-- Combo Cards Grid -->
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
-        <!-- Combo 1 -->
-        <div class="border border-white/15 rounded-2xl p-6 sm:p-7 flex flex-col justify-between bg-white/[0.02] hover:bg-white/[0.05] transition-colors">
-          <div>
-            <div class="flex items-center justify-between mb-4">
-              <span class="text-[10px] tracking-[0.2em] uppercase text-gold border border-gold/40 px-2.5 py-1 rounded-full">Save ₹299</span>
-              <span class="text-xs text-white/40 line-through">₹1,998</span>
-            </div>
-            <h3 class="font-serif text-2xl sm:text-3xl mb-2">Everyday Comfort Duo</h3>
-            <p class="text-sm text-white/60 leading-relaxed mb-6">
-              2 × Seamless Wire-Free Bras in your choice of everyday neutrals.
-            </p>
-          </div>
-          <div class="flex items-center justify-between pt-4 border-t border-white/10">
-            <span class="font-serif text-2xl">₹1,699</span>
-            <button onclick="addComboToCart('combo-1')" class="bg-ivory text-plum px-5 py-2.5 rounded-full text-xs font-medium hover:bg-white transition-colors">
-              Add Combo
-            </button>
-          </div>
-        </div>
-
-        <!-- Combo 2 -->
-        <div class="border border-white/15 rounded-2xl p-6 sm:p-7 flex flex-col justify-between bg-white/[0.02] hover:bg-white/[0.05] transition-colors">
-          <div>
-            <div class="flex items-center justify-between mb-4">
-              <span class="text-[10px] tracking-[0.2em] uppercase text-gold border border-gold/40 px-2.5 py-1 rounded-full">Save ₹799</span>
-              <span class="text-xs text-white/40 line-through">₹2,798</span>
-            </div>
-            <h3 class="font-serif text-2xl sm:text-3xl mb-2">Sculpt &amp; Move Combo</h3>
-            <p class="text-sm text-white/60 leading-relaxed mb-6">
-              High-Waist Sculpting Brief + Buttery Stretch Yoga Set.
-            </p>
-          </div>
-          <div class="flex items-center justify-between pt-4 border-t border-white/10">
-            <span class="font-serif text-2xl">₹1,999</span>
-            <button onclick="addComboToCart('combo-2')" class="bg-ivory text-plum px-5 py-2.5 rounded-full text-xs font-medium hover:bg-white transition-colors">
-              Add Combo
-            </button>
-          </div>
-        </div>
-
-        <!-- Combo 3 -->
-        <div class="border border-white/15 rounded-2xl p-6 sm:p-7 flex flex-col justify-between bg-white/[0.02] hover:bg-white/[0.05] transition-colors">
-          <div>
-            <div class="flex items-center justify-between mb-4">
-              <span class="text-[10px] tracking-[0.2em] uppercase text-gold border border-gold/40 px-2.5 py-1 rounded-full">Save ₹299</span>
-              <span class="text-xs text-white/40 line-through">₹2,498</span>
-            </div>
-            <h3 class="font-serif text-2xl sm:text-3xl mb-2">Sleep &amp; Lounge Pair</h3>
-            <p class="text-sm text-white/60 leading-relaxed mb-6">
-              Lace-Trim Satin Camisole Set + Seamless Wire-Free Bra.
-            </p>
-          </div>
-          <div class="flex items-center justify-between pt-4 border-t border-white/10">
-            <span class="font-serif text-2xl">₹2,199</span>
-            <button onclick="addComboToCart('combo-3')" class="bg-ivory text-plum px-5 py-2.5 rounded-full text-xs font-medium hover:bg-white transition-colors">
-              Add Combo
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <!-- Bottom Outlined UPI Banner -->
-      <div class="border border-white/20 rounded-xl px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-sm">
-        <p class="font-medium text-white">Paying by UPI? Take another ₹100 off, instantly.</p>
-        <p class="text-white/50 text-xs tracking-wide">GPay · PhonePe · Paytm · Cards · Netbanking</p>
-      </div>
     </div>
   </section>
 
@@ -524,7 +421,7 @@
       <div class="bg-blush/50 border border-hairline rounded-2xl p-6 sm:p-7 space-y-4">
         <div class="text-gold text-sm tracking-widest">★★★★★</div>
         <p class="font-serif italic text-xl leading-snug text-plum">
-          “Ordered the Everyday Comfort Duo with UPI discount. Easily the softest innerwear in my drawer right now.”
+          “Easily the softest innerwear in my drawer right now.”
         </p>
         <p class="text-xs text-muted">Sample review</p>
       </div>
@@ -608,25 +505,12 @@
 
     <!-- Cart Footer -->
     <div class="px-6 py-5 border-t border-hairline bg-ivory space-y-4">
-      <!-- UPI Discount Toggle -->
-      <label class="flex items-center justify-between gap-3 p-3 rounded-xl bg-blush/70 border border-hairline cursor-pointer">
-        <div class="flex items-center gap-2.5">
-          <input type="checkbox" id="upiDiscountToggle" onchange="renderCart()" class="w-4 h-4 accent-plum rounded" />
-          <span class="text-xs font-medium text-plum">Apply extra ₹100 off (UPI Payment)</span>
-        </div>
-        <span class="text-xs text-muted">−₹100</span>
-      </label>
-
       <div class="space-y-1.5 text-sm">
         <div class="flex justify-between text-muted">
           <span>Subtotal</span>
           <span id="cartSubtotal">₹0</span>
         </div>
         <div id="offerRows" class="space-y-1.5"></div>
-        <div id="upiDiscountRow" class="hidden justify-between text-plum font-medium">
-          <span>UPI Instant Discount</span>
-          <span>−₹100</span>
-        </div>
         <div id="shippingRow" class="flex justify-between text-muted">
           <span>Shipping</span>
           <span id="cartShipping"></span>
@@ -699,7 +583,7 @@
 
   <!-- APPLICATION SCRIPT -->
   <script type="module">
-    import { PRODUCTS, OFFERS, SIZES, STATES, STORE, productById } from './shop/catalog.js';
+    import { PRODUCTS, SIZES, STATES, STORE, productById } from './shop/catalog.js';
     import { parseLines, quote } from './shop/pricing.js';
 
     const BAG_KEY = 'poise-and-plush-bag';
@@ -793,13 +677,6 @@
       if (addLines([{ id: productId, size, qty: 1 }])) showToast(`${productById(productId).name} (${size}) added to bag.`);
     }
 
-    // A combo adds its two pieces. The bag then applies the combo price by itself.
-    function addComboToCart(offerId) {
-      const offer = OFFERS.find((o) => o.id === offerId);
-      if (addLines(offer.items.map((id) => ({ id, size: selectedSize[id], qty: 1 }))))
-        showToast(`${offer.name} added. Check the sizes in your bag.`);
-    }
-
     function updateQty(index, delta) {
       const next = cart.map((l, i) => (i === index ? { ...l, qty: l.qty + delta } : l)).filter((l) => l.qty > 0);
       if (next.length && !parseLines(next)) return showToast(`An order can hold up to ${STORE.maxItems} pieces.`);
@@ -820,11 +697,9 @@
       const badge = document.getElementById('cartCountBadge');
       const subtotalEl = document.getElementById('cartSubtotal');
       const totalEl = document.getElementById('cartTotal');
-      const upiToggle = document.getElementById('upiDiscountToggle');
-      const upiRow = document.getElementById('upiDiscountRow');
       const checkoutBtn = document.getElementById('checkoutBtn');
 
-      const q = quote(cart, upiToggle.checked);
+      const q = quote(cart);
       try {
         localStorage.setItem(BAG_KEY, JSON.stringify(cart));
       } catch {}
@@ -841,14 +716,6 @@
       `).join('');
       document.getElementById('cartShipping').textContent = q.shipping ? rupees(q.shipping) : 'Free';
       document.getElementById('shippingRow').classList.toggle('hidden', cart.length === 0);
-
-      if (q.upiDiscount > 0) {
-        upiRow.classList.remove('hidden');
-        upiRow.classList.add('flex');
-      } else {
-        upiRow.classList.add('hidden');
-        upiRow.classList.remove('flex');
-      }
 
       // Free Shipping Progress (threshold ₹1,499)
       const threshold = STORE.freeShippingFrom;
@@ -971,18 +838,17 @@
       s.onerror = () => fail(new Error('The payment window could not load. Check your connection and try again.'));
       document.body.append(s);
     });
-    const payUpi = () => document.getElementById('upiDiscountToggle').checked;
 
     async function handleCheckout() {
       if (cart.length === 0) return;
       const open = await fetch('/api/status').then((r) => r.json()).then((s) => s.open).catch(() => false);
-      const { total } = quote(cart, payUpi());
+      const { total } = quote(cart);
       closeCart();
       if (!open) {
         return showResult('Opening soon', 'Online payment is not connected yet, so no order was placed and nothing was charged. Your bag is saved.', `Bag total: ${rupees(total)}`);
       }
       document.getElementById('deliveryError').textContent = '';
-      document.getElementById('payBtn').textContent = `Pay ${rupees(total)}${payUpi() ? ' by UPI' : ''}`;
+      document.getElementById('payBtn').textContent = `Pay ${rupees(total)}`;
       openModal('deliveryModal');
     }
 
@@ -991,13 +857,12 @@
       e.preventDefault();
       const btn = document.getElementById('payBtn');
       const error = document.getElementById('deliveryError');
-      const upi = payUpi();
       const customer = Object.fromEntries(new FormData(e.currentTarget));
       btn.disabled = true;
       error.textContent = '';
       try {
         await loadRazorpay();
-        const order = await post('/api/order', { lines: cart, upi, customer, expectedTotal: quote(cart, upi).total });
+        const order = await post('/api/order', { lines: cart, customer, expectedTotal: quote(cart).total });
         const pay = new window.Razorpay({
           key: order.keyId,
           order_id: order.razorpayOrderId,
@@ -1007,7 +872,7 @@
           image: `${location.origin}/assets/apple-touch-icon.png`,
           description: `Order ${order.orderNumber}`,
           prefill: { name: customer.name, email: customer.email, contact: `+91${customer.phone}` },
-          method: { upi, card: !upi, netbanking: !upi, wallet: false, emi: false, paylater: false },
+          method: { upi: true, card: true, netbanking: true, wallet: false, emi: false, paylater: false },
           theme: { color: '#3B0F20' },
           modal: { ondismiss: () => { btn.disabled = false; } },
           handler: async (result) => {
@@ -1015,7 +880,6 @@
             closeModal('deliveryModal');
             // Paid money must never look like an unpaid bag, so empty it either way.
             cart = [];
-            document.getElementById('upiDiscountToggle').checked = false;
             renderCart();
             try {
               await post('/api/verify', result);
@@ -1049,7 +913,7 @@
 
     // Buttons in the page call these by name
     Object.assign(window, {
-      filterProducts, selectSize, addToCart, addComboToCart, updateQty, splitSize, renderCart, toggleMobileMenu,
+      filterProducts, selectSize, addToCart, updateQty, splitSize, renderCart, toggleMobileMenu,
       openVideoModal, closeVideoModal, handleCheckout, closeModal, closeCheckoutModal, showToast,
     });
 

@@ -16,7 +16,7 @@ In Vercel choose **Add New > Project**, pick this repository and press **Deploy*
 
 Never put keys in this repository. It is public.
 
-Pack only orders marked `paid`. `pending` means not paid. If `note` is filled in, review that order first.
+Pack only orders marked `paid`. `pending` means not paid.
 In `items`, p1 is the bra, p2 the brief, p3 the yoga set and p4 the camisole set.
 
 ## Before launch
@@ -33,5 +33,3 @@ In `items`, p1 is the bra, p2 the brief, p3 the yoga set and p4 the camisole set
 | Prices, products, offers, delivery charge | `shop/catalog.js` |
 | Logo files | `assets/` |
 | Page text, layout, colours, photos | `index.html` |
-
-If you change a combo price, change it in both files. `npm test` checks that they match.

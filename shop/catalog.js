@@ -4,7 +4,6 @@ const photo = (id) => `https://images.unsplash.com/photo-${id}?auto=format&fit=c
 export const STORE = {
   freeShippingFrom: 1499,
   shippingFee: 79, // CHECK BEFORE LAUNCH: delivery charge below the free-shipping amount
-  upiDiscount: 100,
   maxItems: 20,
 };
 export const SIZES = ['XS', 'S', 'M', 'L', 'XL'];

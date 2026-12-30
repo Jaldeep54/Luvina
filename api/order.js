@@ -22,8 +22,7 @@ export async function POST(req) {
   if (!customer) return fail('Please check your delivery details.');
 
   // Prices always come from our own catalogue, never from the browser.
-  const upi = body.upi === true;
-  const q = quote(lines, upi);
+  const q = quote(lines);
   if (body.expectedTotal !== q.total) return fail('Prices have been updated. Refresh the page to see the new total.', 409);
 
   try {
@@ -35,10 +34,8 @@ export async function POST(req) {
       items: lines,
       subtotal: q.subtotal,
       offer_saving: q.offerSaving,
-      upi_discount: q.upiDiscount,
       shipping: q.shipping,
       total: q.total,
-      payment_method: upi ? 'upi' : 'card_or_netbanking',
       razorpay_order_id: payment.id,
     });
     if (error) throw error;
