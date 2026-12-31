@@ -147,10 +147,14 @@
       </a>
 
       <!-- Right: Shop all + Cart -->
-      <div class="flex items-center space-x-5">
+      <div class="flex items-center space-x-1.5 sm:space-x-5">
         <a href="#products" onclick="filterProducts('All')" class="hidden sm:inline-block text-[13px] text-plum hover:opacity-70 transition-opacity">
           Shop all
         </a>
+        <button id="accountBtn" onclick="openAccount()" class="p-2 -mr-1 flex items-center gap-1.5 text-[13px] text-plum hover:opacity-75 transition-opacity whitespace-nowrap">
+          <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.75" /><path d="M4.75 20.25c.6-3.6 3.5-5.75 7.25-5.75s6.65 2.15 7.25 5.75" /></svg>
+          <span id="accountLabel" class="sr-only sm:not-sr-only max-w-[8rem] truncate">Sign in</span>
+        </button>
         <button id="cartOpenBtn" class="relative p-2 -mr-2 flex items-center gap-1.5 text-plum hover:opacity-75 transition-opacity" aria-label="Open Shopping Bag">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.4" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 10.5V6a3.75 3.75 0 1 0-7.5 0v4.5m11.356-1.993 1.263 12c.07.665-.45 1.243-1.119 1.243H4.25a1.125 1.125 0 0 1-1.12-1.243l1.264-12A1.125 1.125 0 0 1 5.513 7.5h12.974c.576 0 1.059.435 1.119 1.007ZM8.625 10.5a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm7.5 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Z" />
@@ -168,6 +172,7 @@
         <a href="#products" onclick="filterProducts('Athleisure'); toggleMobileMenu();" class="block py-1 text-plum">Athleisure</a>
       </div>
       <a href="#products" onclick="filterProducts('All'); toggleMobileMenu();" class="block py-1 text-muted">Shop all</a>
+      <button id="accountMenu" onclick="toggleMobileMenu(); openAccount();" class="block py-1 text-plum">Sign in</button>
     </div>
   </header>
 
@@ -576,6 +581,36 @@
     <div id="productDetails" class="bg-ivory rounded-2xl max-w-4xl w-full max-h-full overflow-y-auto border border-hairline shadow-2xl"></div>
   </div>
 
+  <!-- SIGN IN, SIGN UP AND ACCOUNT -->
+  <div id="accountModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-plum/60 backdrop-blur-sm p-4" role="dialog" aria-modal="true" aria-labelledby="accountTitle">
+    <div class="bg-ivory rounded-2xl max-w-md w-full max-h-full overflow-y-auto p-6 sm:p-8 border border-hairline shadow-2xl space-y-5">
+      <div class="flex items-center justify-between">
+        <h3 id="accountTitle" class="font-serif text-3xl text-plum"></h3>
+        <button type="button" onclick="closeModal('accountModal')" class="p-2 -mr-2 text-muted hover:text-plum" aria-label="Close">✕</button>
+      </div>
+      <form id="signForm" class="space-y-4">
+        <div class="grid grid-cols-2 gap-3">
+          <label id="signName" class="block text-xs text-muted space-y-1 col-span-2"><span>Your name</span><input name="name" maxlength="100" autocomplete="name" class="w-full bg-white/60 border border-hairline rounded-xl px-4 py-3 text-base text-plum focus:outline-none focus:border-plum" /></label>
+          <fieldset class="col-span-2 space-y-1">
+            <legend class="text-xs text-muted">Mobile number</legend>
+            <div class="flex gap-2">
+              <select name="country" required aria-label="Country code" data-countries class="w-full bg-white/60 border border-hairline rounded-xl px-4 py-3 text-base text-plum focus:outline-none focus:border-plum !w-[44%] shrink-0"></select>
+              <input name="phone" required type="tel" inputmode="numeric" autocomplete="username" aria-label="Mobile number" class="w-full bg-white/60 border border-hairline rounded-xl px-4 py-3 text-base text-plum focus:outline-none focus:border-plum min-w-0" />
+            </div>
+            <p data-phone-hint class="text-[11px] text-muted"></p>
+          </fieldset>
+          <label class="block text-xs text-muted space-y-1 col-span-2"><span>Password</span><input name="password" type="password" required minlength="8" class="w-full bg-white/60 border border-hairline rounded-xl px-4 py-3 text-base text-plum focus:outline-none focus:border-plum" /></label>
+          <input name="website" tabindex="-1" autocomplete="off" aria-hidden="true" class="hidden" />
+        </div>
+        <p id="signError" role="alert" class="text-sm text-red-800"></p>
+        <button id="signBtn" class="w-full bg-plum text-white py-3.5 rounded-full text-sm font-medium hover:bg-plum/90 transition-colors disabled:opacity-40"></button>
+        <p class="text-sm text-muted text-center"><span id="signAsk"></span> <button type="button" id="signSwitch" class="text-plum font-medium underline underline-offset-4"></button></p>
+        <p id="signForgot" class="text-xs text-muted text-center">Forgot your password? <a href="#contact" onclick="closeModal('accountModal')" class="underline underline-offset-4">Contact us</a> and we will help you set a new one.</p>
+      </form>
+      <div id="accountView" class="hidden space-y-5"></div>
+    </div>
+  </div>
+
   <!-- DUMMY PAYMENT MODAL: used only until Razorpay keys are added -->
   <div id="demoModal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-plum/60 backdrop-blur-sm p-4" role="dialog" aria-modal="true" aria-labelledby="demoTitle">
     <div class="bg-ivory rounded-2xl max-w-md w-full p-8 text-center border border-hairline shadow-2xl space-y-4">
@@ -595,13 +630,21 @@
         <button type="button" onclick="closeModal('deliveryModal')" class="p-2 -mr-2 text-muted hover:text-plum" aria-label="Close">✕</button>
       </div>
       <div class="grid grid-cols-2 gap-3">
-          <label class="block text-xs text-muted space-y-1 col-span-2"><span>Full name</span><input name="name" required maxlength="200" autocomplete="name" class="w-full bg-white/60 border border-hairline rounded-xl px-4 py-3 text-base text-plum focus:outline-none focus:border-plum" /></label>
-          <label class="block text-xs text-muted space-y-1 "><span>Mobile number</span><input name="phone" required maxlength="200" type="tel" inputmode="numeric" autocomplete="tel-national" pattern="[6-9][0-9]{9}" title="10-digit mobile number" class="w-full bg-white/60 border border-hairline rounded-xl px-4 py-3 text-base text-plum focus:outline-none focus:border-plum" /></label>
-          <label class="block text-xs text-muted space-y-1 "><span>Email</span><input name="email" required maxlength="200" type="email" autocomplete="email" class="w-full bg-white/60 border border-hairline rounded-xl px-4 py-3 text-base text-plum focus:outline-none focus:border-plum" /></label>
-          <label class="block text-xs text-muted space-y-1 col-span-2"><span>Flat, building, street</span><input name="address" required maxlength="200" autocomplete="street-address" class="w-full bg-white/60 border border-hairline rounded-xl px-4 py-3 text-base text-plum focus:outline-none focus:border-plum" /></label>
-          <label class="block text-xs text-muted space-y-1 "><span>PIN code</span><input name="pincode" required maxlength="200" inputmode="numeric" autocomplete="postal-code" pattern="[1-9][0-9]{5}" title="6-digit PIN code" class="w-full bg-white/60 border border-hairline rounded-xl px-4 py-3 text-base text-plum focus:outline-none focus:border-plum" /></label>
-          <label class="block text-xs text-muted space-y-1 "><span>City</span><input name="city" required maxlength="200" autocomplete="address-level2" class="w-full bg-white/60 border border-hairline rounded-xl px-4 py-3 text-base text-plum focus:outline-none focus:border-plum" /></label>
-          <label class="block text-xs text-muted space-y-1 col-span-2"><span>State</span><select id="stateSelect" name="state" required autocomplete="address-level1" class="w-full bg-white/60 border border-hairline rounded-xl px-4 py-3 text-base text-plum focus:outline-none focus:border-plum"><option value="">Choose a state</option></select></label>
+          <label class="block text-xs text-muted space-y-1 col-span-2"><span>Full name</span><input name="name" required maxlength="100" autocomplete="name" class="w-full bg-white/60 border border-hairline rounded-xl px-4 py-3 text-base text-plum focus:outline-none focus:border-plum" /></label>
+          <fieldset class="col-span-2 space-y-1">
+            <legend class="text-xs text-muted">Mobile number</legend>
+            <div class="flex gap-2">
+              <select name="country" required aria-label="Country code" data-countries class="w-full bg-white/60 border border-hairline rounded-xl px-4 py-3 text-base text-plum focus:outline-none focus:border-plum !w-[44%] shrink-0"></select>
+              <input name="phone" required type="tel" inputmode="numeric" autocomplete="tel-national" aria-label="Mobile number" class="w-full bg-white/60 border border-hairline rounded-xl px-4 py-3 text-base text-plum focus:outline-none focus:border-plum min-w-0" />
+            </div>
+            <p data-phone-hint class="text-[11px] text-muted"></p>
+          </fieldset>
+          <label class="block text-xs text-muted space-y-1 col-span-2"><span>Email (optional)</span><input name="email" type="email" maxlength="200" autocomplete="email" class="w-full bg-white/60 border border-hairline rounded-xl px-4 py-3 text-base text-plum focus:outline-none focus:border-plum" /></label>
+          <label class="block text-xs text-muted space-y-1 col-span-2"><span>Flat, building, street</span><input name="address" required maxlength="300" autocomplete="street-address" class="w-full bg-white/60 border border-hairline rounded-xl px-4 py-3 text-base text-plum focus:outline-none focus:border-plum" /></label>
+          <label class="block text-xs text-muted space-y-1 col-span-2 sm:col-span-1"><span>State</span><select id="stateSelect" name="state" required autocomplete="address-level1" class="w-full bg-white/60 border border-hairline rounded-xl px-4 py-3 text-base text-plum focus:outline-none focus:border-plum"><option value="">Choose a state</option></select></label>
+          <label class="block text-xs text-muted space-y-1 col-span-2 sm:col-span-1"><span>City</span><select id="citySelect" name="city" required disabled class="w-full bg-white/60 border border-hairline rounded-xl px-4 py-3 text-base text-plum focus:outline-none focus:border-plum disabled:opacity-60"><option value="">Choose state first</option></select></label>
+          <label id="otherCity" class="block text-xs text-muted space-y-1 col-span-2 hidden"><span>Your city, town or village</span><input name="otherCity" maxlength="100" autocomplete="address-level2" disabled class="w-full bg-white/60 border border-hairline rounded-xl px-4 py-3 text-base text-plum focus:outline-none focus:border-plum" /></label>
+          <label class="block text-xs text-muted space-y-1 col-span-2"><span>PIN code</span><input name="pincode" required maxlength="6" inputmode="numeric" autocomplete="postal-code" pattern="[1-9][0-9]{5}" title="6-digit PIN code" class="w-full bg-white/60 border border-hairline rounded-xl px-4 py-3 text-base text-plum focus:outline-none focus:border-plum" /></label>
       </div>
       <p id="testNote" class="hidden text-sm text-plum bg-blush py-2.5 px-4 rounded-xl">Test mode: no money is taken and nothing will be shipped.</p>
       <p id="deliveryError" role="alert" class="text-sm text-red-800"></p>
@@ -629,7 +672,8 @@
   <script type="module">
     import { loadShop } from './shop/load.js';
     import { createPricing, rupees } from './shop/pricing.js';
-    import { STATES } from './shop/states.js';
+    import { COUNTRIES, checkPhone } from './shop/phones.js';
+    import { authHeaders, changePassword, loadAccount, signIn, signOut } from './shop/account.js';
 
     const BAG_KEY = 'poise-and-plush-bag';
     const NO_IMAGE = 'https://placehold.co/600x750/F5E7E6/75585E?text=Poise+%26+Plush';
@@ -908,6 +952,7 @@
 
     // Checkout
     function openModal(id) {
+      document.getElementById('toast').classList.replace('opacity-100', 'opacity-0');
       const modal = document.getElementById(id);
       modal.classList.remove('hidden');
       modal.classList.add('flex');
@@ -927,7 +972,7 @@
       openModal('checkoutModal');
     }
     async function post(url, body) {
-      const r = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+      const r = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json', ...(await authHeaders()) }, body: JSON.stringify(body) });
       const data = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(data.error ?? 'Something went wrong. Please try again.');
       return data;
@@ -954,6 +999,7 @@
       document.getElementById('testNote').classList.toggle('hidden', payMode === 'live');
       document.getElementById('deliveryError').textContent = '';
       document.getElementById('payBtn').textContent = payMode === 'live' ? `Pay ${rupees(total)}` : `Continue to test payment · ${rupees(total)}`;
+      await fillDelivery();
       openModal('deliveryModal');
     }
 
@@ -971,8 +1017,11 @@
       closeModal('deliveryModal');
       // A paid order must never look like an unpaid bag, so empty it either way.
       setCart([]);
+      document.getElementById('deliveryForm').reset();
+      showCities();
       try {
         await confirm();
+        if (account) refreshAccount();
         if (order.mode === 'live') {
           showResult('Order Confirmed', 'Thank you for shopping with Poise & Plush. Your pieces will be shipped in discreet, plain packaging. Keep your order number for any size exchange.', `Order ${order.orderNumber} · Total Paid: ${rupees(order.total)}`);
         } else {
@@ -983,12 +1032,94 @@
       }
     }
 
-    document.getElementById('stateSelect').append(...STATES.map((s) => new Option(s, s)));
+    // Country code: India by default, then every other country by name
+    const regionNames = new Intl.DisplayNames(['en'], { type: 'region' });
+    const countryOptions = [...COUNTRIES.values()]
+      .map((c) => ({ ...c, label: `+${c.dial} ${regionNames.of(c.iso)}` }))
+      .sort((a, b) => (b.iso === 'IN') - (a.iso === 'IN') || regionNames.of(a.iso).localeCompare(regionNames.of(b.iso)));
+    document.querySelectorAll('[data-countries]').forEach((select) => {
+      select.append(...countryOptions.map((c) => new Option(c.label, c.iso)));
+      const { phone } = select.form.elements;
+      const hint = select.closest('fieldset').querySelector('[data-phone-hint]');
+      const check = () => {
+        const { error = '' } = checkPhone(select.value, phone.value);
+        phone.setCustomValidity(phone.value ? error : '');
+        return error;
+      };
+      const country = () => {
+        const { lengths } = COUNTRIES.get(select.value);
+        phone.maxLength = Math.max(...lengths) + 1;
+        hint.textContent = `${lengths.length > 1 ? `${lengths[0]} to ${lengths.at(-1)}` : lengths[0]} digits, without the country code`;
+        check();
+      };
+      phone.addEventListener('input', () => {
+        phone.value = phone.value.replace(/\D/g, '');
+        check();
+      });
+      select.addEventListener('change', () => {
+        // Keep only as many digits as the new country allows
+        phone.value = phone.value.slice(0, Math.max(...COUNTRIES.get(select.value).lengths));
+        country();
+      });
+      select.form.addEventListener('reset', () => setTimeout(country));
+      select.refresh = country;
+      country();
+    });
+
+    // State first, then the cities of that state
+    const OTHER = 'Other';
+    const delivery = document.getElementById('deliveryForm').elements;
+    let places;
+    async function loadPlaces() {
+      if (places) return;
+      places = await import('./shop/cities.js');
+      delivery.state.append(...places.STATES.map((s) => new Option(s, s)));
+    }
+    function showCities(selected = '') {
+      const cities = places.citiesOf(delivery.state.value);
+      delivery.city.replaceChildren(
+        new Option(cities.length ? 'Choose a city' : 'Choose state first', ''),
+        ...cities.map((c) => new Option(c, c)),
+        ...(cities.length ? [new Option('My city is not listed', OTHER)] : []),
+      );
+      delivery.city.disabled = !cities.length;
+      const listed = !selected || cities.includes(selected);
+      delivery.city.value = listed ? selected : OTHER;
+      delivery.otherCity.value = listed ? '' : selected;
+      showOtherCity();
+    }
+    function showOtherCity() {
+      const other = delivery.city.value === OTHER;
+      document.getElementById('otherCity').classList.toggle('hidden', !other);
+      delivery.otherCity.disabled = !other;
+      delivery.otherCity.required = other;
+    }
+    delivery.state.addEventListener('change', () => showCities());
+    delivery.city.addEventListener('change', showOtherCity);
+
+    /** Fills the form with a signed-in customer's last details, without touching anything already typed. */
+    async function fillDelivery() {
+      await loadPlaces();
+      const p = account?.profile;
+      if (!p) return;
+      if (!delivery.phone.value) {
+        delivery.country.value = p.country;
+        delivery.phone.value = p.phone;
+        delivery.country.refresh();
+      }
+      for (const k of ['name', 'email', 'address', 'pincode']) delivery[k].value ||= p[k];
+      if (!delivery.state.value && p.state) {
+        delivery.state.value = p.state;
+        showCities(p.city);
+      }
+    }
+
     document.getElementById('deliveryForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const btn = document.getElementById('payBtn');
       const error = document.getElementById('deliveryError');
-      const customer = Object.fromEntries(new FormData(e.currentTarget));
+      const { otherCity, ...customer } = Object.fromEntries(new FormData(e.currentTarget));
+      if (customer.city === OTHER) customer.city = otherCity.trim();
       btn.disabled = true;
       error.textContent = '';
       try {
@@ -1008,7 +1139,7 @@
           name: 'Poise & Plush',
           image: `${location.origin}/assets/apple-touch-icon.png`,
           description: `Order ${order.orderNumber}`,
-          prefill: { name: customer.name, email: customer.email, contact: `+91${customer.phone}` },
+          prefill: { name: customer.name, ...(customer.email && { email: customer.email }), contact: `+${COUNTRIES.get(customer.country).dial}${customer.phone}` },
           method: { upi: true, card: true, netbanking: true, wallet: false, emi: false, paylater: false },
           theme: { color: '#3B0F20' },
           modal: { ondismiss: () => { btn.disabled = false; } },
@@ -1024,6 +1155,118 @@
         btn.disabled = false;
       }
     });
+
+    // Customer account
+    let account = null;
+    let signMode = 'in';
+    const signForm = document.getElementById('signForm');
+    const ORDER_STATUS = { paid: 'Order received', packed: 'Packed', shipped: 'Shipped', delivered: 'Delivered', exchange: 'Exchange', cancelled: 'Cancelled' };
+
+    async function refreshAccount() {
+      try {
+        account = await loadAccount();
+      } catch (err) {
+        console.error(err);
+      }
+      const label = account ? account.profile.name.split(' ')[0] : 'Sign in';
+      document.getElementById('accountLabel').textContent = label;
+      document.getElementById('accountMenu').textContent = account ? 'My account' : 'Sign in';
+      document.getElementById('accountBtn').title = account ? 'My account' : 'Sign in';
+    }
+    function showSignForm(mode) {
+      signMode = mode;
+      const up = mode === 'up';
+      document.getElementById('accountTitle').textContent = up ? 'Create account' : 'Sign in';
+      document.getElementById('signName').classList.toggle('hidden', !up);
+      signForm.elements.name.required = up;
+      signForm.elements.password.autocomplete = up ? 'new-password' : 'current-password';
+      signForm.elements.password.placeholder = up ? 'At least 8 characters' : '';
+      document.getElementById('signBtn').textContent = up ? 'Create account' : 'Sign in';
+      document.getElementById('signAsk').textContent = up ? 'Already have an account?' : 'New to Poise & Plush?';
+      document.getElementById('signSwitch').textContent = up ? 'Sign in' : 'Create an account';
+      document.getElementById('signForgot').classList.toggle('hidden', up);
+      document.getElementById('signError').textContent = '';
+    }
+    function openAccount() {
+      const view = document.getElementById('accountView');
+      signForm.classList.toggle('hidden', Boolean(account));
+      view.classList.toggle('hidden', !account);
+      if (account) {
+        const { profile: p, orders } = account;
+        document.getElementById('accountTitle').textContent = `Hello, ${p.name.split(' ')[0]}`;
+        view.innerHTML = `
+          <p class="text-sm text-muted">+${esc(p.country_code)} ${esc(p.phone)}</p>
+          <div>
+            <h4 class="font-serif text-2xl text-plum mb-2">Your orders</h4>
+            ${orders.length ? `<ul class="divide-y divide-hairline border-y border-hairline">${orders.map((o) => `
+              <li class="py-3 text-sm space-y-1">
+                <div class="flex justify-between gap-3 font-medium text-plum"><span>${esc(o.order_number)}${o.is_test ? ' (test)' : ''}</span><span>${rupees(o.total)}</span></div>
+                <p class="text-muted">${o.items.map((i) => `${i.qty} × ${esc(i.name)} (${esc(i.size)})`).join(', ')}</p>
+                <p class="text-muted">${new Date(o.created_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })} · <span class="text-plum">${ORDER_STATUS[o.status]}</span>${o.tracking ? ` · ${esc(o.tracking)}` : ''}</p>
+              </li>`).join('')}</ul>` : '<p class="text-sm text-muted">Orders you place while signed in will appear here.</p>'}
+          </div>
+          <details class="text-sm">
+            <summary class="cursor-pointer text-plum font-medium">Change password</summary>
+            <form id="passwordForm" class="flex gap-2 pt-3">
+              <input name="password" type="password" required minlength="8" autocomplete="new-password" placeholder="New password" aria-label="New password" class="w-full bg-white/60 border border-hairline rounded-xl px-4 py-3 text-base text-plum focus:outline-none focus:border-plum min-w-0" />
+              <button class="bg-plum text-white px-5 rounded-full text-sm font-medium disabled:opacity-40">Save</button>
+            </form>
+            <p id="passwordResult" role="status" class="pt-2 text-muted"></p>
+          </details>
+          <button id="signOutBtn" class="w-full border border-plum/25 text-plum py-3 rounded-full text-sm font-medium hover:border-plum transition-colors">Sign out</button>`;
+      } else {
+        showSignForm('in');
+      }
+      openModal('accountModal');
+    }
+    document.getElementById('signSwitch').addEventListener('click', () => showSignForm(signMode === 'in' ? 'up' : 'in'));
+    signForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('signBtn');
+      const error = document.getElementById('signError');
+      const form = Object.fromEntries(new FormData(signForm));
+      btn.disabled = true;
+      error.textContent = '';
+      try {
+        const phone = checkPhone(form.country, form.phone);
+        if (phone.error) throw new Error(phone.error);
+        if (signMode === 'up') await post('/api/signup', form);
+        await signIn(phone, form.password);
+        await refreshAccount();
+        if (!account) throw new Error('Could not load your account. Please try again.');
+        signForm.reset();
+        closeModal('accountModal');
+        showToast(signMode === 'up' ? 'Your account is ready.' : 'You are signed in.');
+      } catch (err) {
+        error.textContent = err.message;
+      }
+      btn.disabled = false;
+    });
+    document.getElementById('accountView').addEventListener('click', async (e) => {
+      if (e.target.id !== 'signOutBtn') return;
+      await signOut().catch(() => {});
+      account = null;
+      document.getElementById('deliveryForm').reset();
+      if (places) showCities();
+      await refreshAccount();
+      closeModal('accountModal');
+      showToast('You are signed out.');
+    });
+    document.getElementById('accountView').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = e.target.querySelector('button');
+      const result = document.getElementById('passwordResult');
+      btn.disabled = true;
+      try {
+        await changePassword(new FormData(e.target).get('password'));
+        e.target.reset();
+        result.textContent = 'Password changed.';
+      } catch (err) {
+        result.textContent = err.message;
+      }
+      btn.disabled = false;
+    });
+    refreshAccount();
 
     // Inquiry form
     document.getElementById('inquiryForm').addEventListener('submit', async (e) => {
@@ -1059,7 +1302,7 @@
 
     // Buttons in the page call these by name
     Object.assign(window, {
-      filterProducts, selectSize, addToCart, orderOnWhatsApp, updateQty, splitSize, toggleMobileMenu, openProduct,
+      filterProducts, selectSize, addToCart, orderOnWhatsApp, updateQty, splitSize, toggleMobileMenu, openProduct, openAccount,
       openVideoModal, closeVideoModal, handleCheckout, closeModal, closeCheckoutModal, showToast,
     });
 

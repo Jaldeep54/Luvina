@@ -2,6 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createPricing } from '../shop/pricing.js';
+import { COUNTRIES, checkPhone } from '../shop/phones.js';
+import { STATES, citiesOf } from '../shop/cities.js';
 
 const sizes = [{ size: 'M', stock: null }, { size: 'L', stock: 2 }, { size: 'XL', stock: 0 }];
 const products = [['bra', 999], ['brief', 899], ['yoga', 1899], ['cami', 1499]].map(([id, price]) => ({ id, name: id, price, sizes }));
@@ -46,7 +48,23 @@ test('ten offers on a full bag are still quick', () => {
   createPricing(products, many).quote(products.map((p) => l(p.id, 5)));
   assert.ok(performance.now() - t < 1500, `${performance.now() - t}ms`);
 });
-test('the server uses the same pricing file as the website', () => {
+test('the server uses the same shared files as the website', () => {
   const read = (p) => readFileSync(new URL(p, import.meta.url), 'utf8');
-  assert.equal(read('../supabase/functions/store/pricing.js'), read('../shop/pricing.js'));
+  for (const f of ['pricing.js', 'phones.js']) assert.equal(read(`../supabase/functions/store/${f}`), read(`../shop/${f}`), f);
+});
+test('mobile numbers must fit their country', () => {
+  assert.deepEqual(checkPhone('IN', '98765 43210'), { dial: '91', number: '9876543210' });
+  assert.deepEqual(checkPhone('AE', '0501234567'), { dial: '971', number: '501234567' });
+  for (const [iso, n] of [['IN', '987654321'], ['IN', '1234567890'], ['AE', '9876543210'], ['SG', '9876543210'], ['ZZ', '9876543210'], ['IN', undefined]])
+    assert.ok(checkPhone(iso, n).error, `${iso} ${n}`);
+  assert.equal(COUNTRIES.get('IN').dial, '91');
+});
+test('every state has cities, and the server knows the same states', () => {
+  const server = readFileSync(new URL('../supabase/functions/store/index.ts', import.meta.url), 'utf8');
+  for (const s of STATES) {
+    assert.ok(citiesOf(s).length > 0, s);
+    assert.ok(server.includes(s), s);
+  }
+  assert.ok(citiesOf('Gujarat').includes('Surat'));
+  assert.deepEqual(citiesOf('Nowhere'), []);
 });

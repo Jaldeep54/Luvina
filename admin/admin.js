@@ -9,15 +9,15 @@ const dialog = $('#dialog');
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const when = (d) => new Date(d).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
 const img = (src) => (src ? `<img src="${esc(src)}" alt="" loading="lazy" />` : '<span class="thumb"></span>');
-const wa = (phone, text) => `https://wa.me/91${encodeURIComponent(phone)}?text=${encodeURIComponent(text)}`;
+const wa = (phone, text, code = '91') => `https://wa.me/${code}${encodeURIComponent(phone)}?text=${encodeURIComponent(text)}`;
 
 const ORDER_STATUS = {
   pending: 'Not paid', paid: 'Paid, to pack', packed: 'Packed', shipped: 'Shipped', delivered: 'Delivered', exchange: 'Exchange', cancelled: 'Cancelled',
 };
 const INQUIRY_STATUS = { new: 'New', replied: 'Replied', closed: 'Closed' };
-const PAGES = { home: 'Home', orders: 'Orders', products: 'Products', inquiries: 'Inquiries', offers: 'Offers', settings: 'Settings' };
+const PAGES = { home: 'Home', orders: 'Orders', products: 'Products', inquiries: 'Inquiries', customers: 'Customers', offers: 'Offers', settings: 'Settings' };
 
-const data = { orders: [], products: [], inquiries: [], offers: [], settings: null, mode: null };
+const data = { orders: [], products: [], inquiries: [], customers: [], offers: [], settings: null, mode: null };
 const view = { page: PAGES[location.hash.slice(1)] ? location.hash.slice(1) : 'home', orders: 'paid', inquiries: 'new', search: '' };
 let signedIn = false;
 
@@ -43,15 +43,16 @@ async function run(query) {
 
 /* ---------- Loading ---------- */
 async function load() {
-  const [orders, products, inquiries, offers, settings, status] = await Promise.all([
+  const [orders, products, inquiries, customers, offers, settings, status] = await Promise.all([
     run(sb.from('orders').select('*').order('created_at', { ascending: false }).limit(1000)),
     run(sb.from('products').select('*').order('sort').order('created_at')),
     run(sb.from('inquiries').select('*').order('created_at', { ascending: false }).limit(1000)),
+    run(sb.from('customers').select('*').order('created_at', { ascending: false }).limit(1000)),
     run(sb.from('offers').select('*').order('created_at')),
     run(sb.from('settings').select('*').single()),
     fetch('/api/status').then((r) => r.json()).catch(() => ({})),
   ]);
-  Object.assign(data, { orders, products, inquiries, offers, settings, mode: status.mode });
+  Object.assign(data, { orders, products, inquiries, customers, offers, settings, mode: status.mode });
 }
 async function refresh() {
   await load();
@@ -167,6 +168,21 @@ const pages = {
         </button></li>`), 'No inquiries here. Questions from the website form arrive on this page.')}`;
   },
 
+  customers() {
+    const term = view.search.toLowerCase();
+    const rows = data.customers.filter((c) => [c.name, c.phone, c.city].some((v) => v.toLowerCase().includes(term)));
+    return `
+      <div class="head"><div><h1>Customers</h1><p class="muted">People who created an account on the website. Guests are not listed.</p></div></div>
+      <p><input class="search" type="search" id="search" placeholder="Search name, phone or city" aria-label="Search customers" value="${esc(view.search)}" /></p><br />
+      ${list(rows.map((c) => `
+        <li><button class="item order" data-act="customer" data-id="${c.id}">
+          <span><strong>${esc(c.name)}</strong><br /><span class="muted small">Joined ${when(c.created_at)}</span></span>
+          <span>+${esc(c.country_code)} ${esc(c.phone)}</span>
+          <span class="muted">${esc(c.city)}</span>
+          <span class="muted">Orders: ${data.orders.filter((o) => o.customer_id === c.id && o.paid_at).length}</span>
+        </button></li>`), term ? 'No customer matches that search.' : 'No customers have signed up yet.')}`;
+  },
+
   offers() {
     const name = (id) => esc(data.products.find((p) => p.id === id)?.name);
     return `
@@ -239,7 +255,7 @@ const dialogHead = (title) => `<div class="row between"><h2>${title}</h2><button
 const options = (map, value) => Object.entries(map).map(([k, v]) => `<option value="${esc(k)}" ${k === value ? 'selected' : ''}>${esc(v)}</option>`).join('');
 
 function openOrder(o) {
-  const address = `${o.name}\n${o.address}\n${o.city}, ${o.state} ${o.pincode}\nPhone: ${o.phone}`;
+  const address = `${o.name}\n${o.address}\n${o.city}, ${o.state} ${o.pincode}\nPhone: +${o.country_code} ${o.phone}`;
   openDialog(`<form class="dlg" data-form="order" data-id="${o.id}">
     ${dialogHead(`Order ${esc(o.order_number)}`)}
     ${o.is_test ? '<p class="banner">Test order. No money was taken, so do not ship it.</p>' : ''}
@@ -252,9 +268,9 @@ function openOrder(o) {
     <div><h3>Deliver to</h3><p class="pre">${esc(address)}</p></div>
     <div class="row">
       <button type="button" class="btn line" data-act="copy" data-text="${esc(address)}">Copy address</button>
-      <a class="btn line" href="tel:+91${esc(o.phone)}">Call</a>
-      <a class="btn line" target="_blank" rel="noopener" href="${esc(wa(o.phone, `Hi ${o.name}, this is Poise & Plush about your order ${o.order_number}.`))}">WhatsApp</a>
-      <a class="btn line" href="mailto:${esc(o.email)}">Email</a>
+      <a class="btn line" href="tel:+${esc(o.country_code)}${esc(o.phone)}">Call</a>
+      <a class="btn line" target="_blank" rel="noopener" href="${esc(wa(o.phone, `Hi ${o.name}, this is Poise & Plush about your order ${o.order_number}.`, o.country_code))}">WhatsApp</a>
+      ${o.email ? `<a class="btn line" href="mailto:${esc(o.email)}">Email</a>` : ''}
     </div>
     <div class="form">
       <label>Status<select name="status">${options(o.paid_at ? Object.fromEntries(Object.entries(ORDER_STATUS).filter(([k]) => k !== 'pending')) : { pending: ORDER_STATUS.pending, cancelled: ORDER_STATUS.cancelled }, o.status)}</select></label>
@@ -282,6 +298,25 @@ function openInquiry(i) {
     </div>
     <p class="error" role="alert"></p>
     <div class="dlg-foot"><button class="btn">Save</button><button type="button" class="btn danger" data-act="delete" data-table="inquiries" data-id="${i.id}">Delete</button></div>
+  </form>`);
+}
+
+function openCustomer(c) {
+  const orders = data.orders.filter((o) => o.customer_id === c.id);
+  openDialog(`<form class="dlg" data-form="customer" data-id="${c.id}">
+    ${dialogHead(esc(c.name))}
+    <p class="pre">+${esc(c.country_code)} ${esc(c.phone)}${c.email ? `\n${esc(c.email)}` : ''}${c.address ? `\n${esc(c.address)}, ${esc(c.city)}, ${esc(c.state)} ${esc(c.pincode)}` : ''}</p>
+    <div class="row">
+      <a class="btn line" href="tel:+${esc(c.country_code)}${esc(c.phone)}">Call</a>
+      <a class="btn line" target="_blank" rel="noopener" href="${esc(wa(c.phone, `Hi ${c.name}, this is Poise & Plush.`, c.country_code))}">WhatsApp</a>
+    </div>
+    <div><h3>Orders</h3>${orders.length ? `<ul class="plain">${orders.map(orderRow).join('')}</ul>` : '<p class="muted">No orders yet.</p>'}</div>
+    <div class="form">
+      <label class="wide">Set a new password<input name="password" type="text" minlength="8" required autocomplete="off" />
+        <small>Use this if the customer forgot theirs. Call them on this number first to be sure it is really them, then ask them to change it after signing in.</small></label>
+    </div>
+    <p class="error" role="alert"></p>
+    <div class="dlg-foot"><button class="btn">Save new password</button></div>
   </form>`);
 }
 
@@ -381,6 +416,14 @@ const forms = {
     await save('inquiries', id, { status: f.status, note: f.note.trim() });
     return 'Inquiry saved.';
   },
+  async customer(f, id) {
+    const { data: { session } } = await sb.auth.getSession();
+    const r = await fetch('/api/customer-password', {
+      method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${session?.access_token}` }, body: JSON.stringify({ id, password: f.password }),
+    });
+    if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error ?? 'Could not change the password.');
+    return 'New password saved.';
+  },
   async product(f, id) {
     const sizes = [...document.querySelectorAll('#sizes > div')]
       .map((el) => ({ size: $('[data-size]', el).value.trim(), stock: $('[data-stock]', el).value === '' ? null : Math.max(0, Math.floor(Number($('[data-stock]', el).value))) }))
@@ -462,6 +505,7 @@ const actions = {
   close: () => dialog.close(),
   order: ({ id }) => openOrder(find('orders', id)),
   inquiry: ({ id }) => openInquiry(find('inquiries', id)),
+  customer: ({ id }) => openCustomer(find('customers', id)),
   product: ({ id }) => openProduct(id && find('products', id)),
   offer: ({ id }) => (data.products.length ? openOffer(id && find('offers', id)) : toast('Add a product first.')),
   'add-size': () => $('#sizes').insertAdjacentHTML('beforeend', sizeRow()),
@@ -496,10 +540,10 @@ const actions = {
     const cell = (v) => {
       const s = String(v ?? '');
       // Stops a spreadsheet from running customer text as a formula
-      return `"${(/^[=+\-@\t\r]/.test(s) ? `'${s}` : s).replace(/"/g, '""')}"`;
+      return `"${(/^[=+\-@\t\r]/.test(s) && !/^\+\d[\d ]+$/.test(s) ? `'${s}` : s).replace(/"/g, '""')}"`;
     };
     const rows = [['Order', 'Date', 'Status', 'Test', 'Name', 'Phone', 'Email', 'Address', 'City', 'State', 'PIN', 'Items', 'Total', 'Payment ID', 'Tracking', 'Note'],
-      ...data.orders.map((o) => [o.order_number, new Date(o.created_at).toLocaleString('en-IN'), ORDER_STATUS[o.status], o.is_test ? 'Yes' : '', o.name, o.phone, o.email, o.address, o.city, o.state, o.pincode,
+      ...data.orders.map((o) => [o.order_number, new Date(o.created_at).toLocaleString('en-IN'), ORDER_STATUS[o.status], o.is_test ? 'Yes' : '', o.name, `+${o.country_code} ${o.phone}`, o.email, o.address, o.city, o.state, o.pincode,
         o.items.map((i) => `${i.qty} x ${i.name} (${i.size})`).join('; '), o.total, o.payment_id, o.tracking, o.note])];
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob(['\ufeff' + rows.map((r) => r.map(cell).join(',')).join('\r\n')], { type: 'text/csv' }));

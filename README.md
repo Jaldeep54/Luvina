@@ -18,6 +18,12 @@ Only emails in the `admins` table can manage the store. To add someone, create t
 
 It is also wise to turn off new sign-ups in the Supabase authentication settings.
 
+## Customer accounts
+
+Shoppers can create an account with their mobile number and a password, or check out as a guest. Mobile numbers are not verified by SMS, so an account only ever shows orders placed while signed in to it.
+
+If a customer forgets their password, open **Customers** in the admin panel, call them on their number to be sure it is them, and set a new one.
+
 ## Payments
 
 Until Razorpay keys are added, checkout uses a dummy payment screen. It is labelled as a test, takes no money, and its orders are marked **Test** in the admin panel.
@@ -37,10 +43,13 @@ Never put keys in this repository. It is public.
 | --- | --- |
 | Shop page | `index.html` |
 | Prices, offers and bag rules | `shop/pricing.js` |
+| States and cities, phone number lengths | `shop/cities.js`, `shop/phones.js` |
 | Admin panel | `admin/` |
 | Orders, payments, inquiries on the server | `supabase/functions/store/` |
 | Database setup | `supabase/migrations/` |
 
-`shop/pricing.js` and `supabase/functions/store/pricing.js` must stay identical. `npm test` checks this. After changing anything in `supabase/functions/store`, deploy the `store` function again.
+`pricing.js` and `phones.js` exist in both `shop/` and `supabase/functions/store/` and must stay identical. `npm test` checks this. After changing anything in `supabase/functions/store`, deploy the `store` function again.
 
 An early design is kept on the `claude-version` branch.
+
+City names: indian-cities-json (MIT) and [GeoNames](https://www.geonames.org) (CC BY 4.0). Phone lengths: libphonenumber (Apache 2.0).

@@ -1,6 +1,7 @@
 // Orders, payments and inquiries for poiseandplush. The website reaches it through /api/...
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { createPricing } from './pricing.js';
+import { checkPhone, loginName } from './phones.js';
 
 const env = (k: string) => Deno.env.get(k)?.trim() ?? '';
 const db = createClient(env('SUPABASE_URL'), env('SUPABASE_SERVICE_ROLE_KEY'), { auth: { persistSession: false } });
@@ -30,6 +31,19 @@ async function tooMany(table: string, phone: string, max: number) {
   if (error) throw error;
   return (count ?? 0) >= max;
 }
+
+/** The signed-in person, or null. */
+async function whoIs(req: Request) {
+  const token = /^Bearer (.+)$/.exec(req.headers.get('authorization') ?? '')?.[1];
+  if (!token) return null;
+  const { data } = await db.auth.getUser(token);
+  return data?.user ?? null;
+}
+const customerOf = async (req: Request) => {
+  const user = await whoIs(req);
+  return user && run(db.from('customers').select('*').eq('id', user.id).maybeSingle());
+};
+const badPassword = (p: unknown) => typeof p !== 'string' || p.length < 8 || new TextEncoder().encode(p).length > 72;
 
 async function razorpay(path: string, body?: unknown) {
   const r = await fetch(`https://api.razorpay.com/v1${path}`, {
@@ -61,7 +75,7 @@ async function settle(paymentId: string, paymentOrderId: string) {
   return true;
 }
 
-async function placeOrder(body: any) {
+async function placeOrder(req: Request, body: any) {
   const [products, offers, settings] = await Promise.all([
     run(db.from('products').select('id, name, price, sizes, images').eq('active', true)),
     run(db.from('offers').select('id, name, product_a, product_b, price').eq('active', true)),
@@ -73,12 +87,14 @@ async function placeOrder(body: any) {
   const { lines, error } = shop.check(body?.lines) as any;
   if (error) return fail(error, 409);
   const c = body.customer;
+  const phone = checkPhone(c?.country ?? 'IN', c?.phone) as any;
+  if (phone.error) return fail(phone.error);
   const customer = {
-    name: text(c?.name, 100), phone: text(c?.phone, 10), email: text(c?.email, 200), address: text(c?.address, 300),
+    name: text(c?.name, 100), phone: phone.number, country_code: phone.dial, email: text(c?.email, 200), address: text(c?.address, 300),
     pincode: text(c?.pincode, 6), city: text(c?.city, 100), state: text(c?.state, 60),
   };
-  if (!customer.name || !customer.address || !customer.city || !STATES.includes(customer.state) || !PHONE.test(customer.phone) ||
-    !/^[1-9]\d{5}$/.test(customer.pincode) || !EMAIL.test(customer.email)) return fail('Please check your delivery details.');
+  if (!customer.name || !customer.address || !customer.city || !STATES.includes(customer.state) ||
+    !/^[1-9]\d{5}$/.test(customer.pincode) || (customer.email && !EMAIL.test(customer.email))) return fail('Please check your delivery details.');
 
   // Prices always come from the database, never from the browser.
   const q = shop.quote(lines);
@@ -91,15 +107,66 @@ async function placeOrder(body: any) {
   const paymentOrderId = m === 'demo'
     ? `demo_${crypto.randomUUID()}`
     : (await razorpay('/orders', { amount: q.total * 100, currency: 'INR', receipt: orderNumber })).id;
+  const account = await customerOf(req);
   await run(db.from('orders').insert({
-    order_number: orderNumber, is_test: m !== 'live', ...customer,
+    order_number: orderNumber, customer_id: account?.id ?? null, is_test: m !== 'live', ...customer,
     items: lines.map((l: any) => {
       const p: any = shop.productById(l.id);
       return { ...l, name: p.name, price: p.price, image: p.images[0] ?? '' };
     }),
     subtotal: q.subtotal, offer_saving: q.offerSaving, total: q.total, payment_order_id: paymentOrderId,
   }));
+  if (account) {
+    const { address, city, state, pincode, email } = customer;
+    await run(db.from('customers').update({ address, city, state, pincode, email: email || account.email }).eq('id', account.id));
+  }
   return json({ orderNumber, paymentOrderId, total: q.total, mode: m, keyId: m === 'demo' ? null : env('RAZORPAY_KEY_ID') });
+}
+
+async function signUp(body: any) {
+  if (text(body?.website, 10)) return json({ ok: true });
+  const name = text(body?.name, 100);
+  const phone = checkPhone(body?.country, body?.phone) as any;
+  if (!name) return fail('Please enter your name.');
+  if (phone.error) return fail(phone.error);
+  if (badPassword(body?.password)) return fail('Choose a password of at least 8 characters.');
+  const taken = () => fail('This mobile number already has an account. Please sign in.', 409);
+  if (await run(db.from('customers').select('id').eq('country_code', phone.dial).eq('phone', phone.number).maybeSingle())) return taken();
+  const { data, error } = await db.auth.admin.createUser({ email: loginName(phone), password: body.password, email_confirm: true });
+  if (error) {
+    if (error.code === 'email_exists') return taken();
+    if (error.code === 'weak_password') return fail('That password is too easy to guess. Please choose another.');
+    throw error;
+  }
+  const saved = await db.from('customers').insert({ id: data.user.id, name, country: body.country, country_code: phone.dial, phone: phone.number });
+  if (saved.error) {
+    await db.auth.admin.deleteUser(data.user.id);
+    throw saved.error;
+  }
+  return json({ ok: true });
+}
+
+async function myAccount(req: Request) {
+  const c = await customerOf(req);
+  if (!c) return fail('Please sign in again.', 401);
+  // Only what the customer may see. Private notes stay in the admin panel.
+  const orders = await run(db.from('orders').select('order_number, created_at, status, is_test, items, total, tracking')
+    .eq('customer_id', c.id).neq('status', 'pending').order('created_at', { ascending: false }).limit(50));
+  return json({ profile: c, orders });
+}
+
+/** Lets the shop owner set a new password for a customer who has forgotten theirs. */
+async function resetPassword(req: Request, body: any) {
+  const user = await whoIs(req);
+  const admin = user?.email && user.email_confirmed_at &&
+    await run(db.from('admins').select('email').eq('email', user.email.toLowerCase()).maybeSingle());
+  if (!admin) return fail('Not allowed', 403);
+  if (badPassword(body?.password)) return fail('Use at least 8 characters.');
+  const customer = await run(db.from('customers').select('id').eq('id', text(body?.id, 40)).maybeSingle());
+  if (!customer) return fail('Customer not found', 404);
+  const { error } = await db.auth.admin.updateUserById(customer.id, { password: body.password });
+  if (error) return fail(error.code === 'weak_password' ? 'That password is too easy to guess.' : 'Could not change the password.');
+  return json({ ok: true });
 }
 
 async function handle(req: Request, route: string) {
@@ -107,6 +174,7 @@ async function handle(req: Request, route: string) {
     const s = await run(db.from('settings').select('checkout_open').single());
     return json({ open: s.checkout_open, mode: mode() });
   }
+  if (req.method === 'GET' && route === 'account') return myAccount(req);
   if (req.method !== 'POST') return fail('Not found', 404);
 
   if (route === 'webhook') {
@@ -119,7 +187,9 @@ async function handle(req: Request, route: string) {
   }
 
   const body = await req.json().catch(() => null);
-  if (route === 'order') return placeOrder(body);
+  if (route === 'order') return placeOrder(req, body);
+  if (route === 'signup') return signUp(body);
+  if (route === 'customer-password') return resetPassword(req, body);
   if (route === 'verify') {
     const [order, payment, signature] = [text(body?.razorpay_order_id, 80), text(body?.razorpay_payment_id, 80), text(body?.razorpay_signature, 80)];
     if (!(await signatureMatches(`${order}|${payment}`, signature, env('RAZORPAY_KEY_SECRET')))) return fail('Payment could not be verified');
