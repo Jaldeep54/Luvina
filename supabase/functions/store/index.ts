@@ -75,7 +75,22 @@ async function settle(paymentId: string, paymentOrderId: string) {
   return true;
 }
 
+/** Cleans and checks the delivery details used at registration and checkout. */
+function readDelivery(c: any) {
+  const phone = checkPhone(c?.country ?? 'IN', c?.phone) as any;
+  if (phone.error) return { error: phone.error as string };
+  const details = {
+    name: text(c?.name, 100), phone: phone.number, country_code: phone.dial, email: text(c?.email, 200), address: text(c?.address, 300),
+    pincode: text(c?.pincode, 6), city: text(c?.city, 100), state: text(c?.state, 60),
+  };
+  if (!details.name || !details.address || !details.city || !STATES.includes(details.state) ||
+    !/^[1-9]\d{5}$/.test(details.pincode) || (details.email && !EMAIL.test(details.email))) return { error: 'Please check your delivery details.' };
+  return { details };
+}
+
 async function placeOrder(req: Request, body: any) {
+  const account = await customerOf(req);
+  if (!account) return fail('Please register or sign in to place your order.', 401);
   const [products, offers, settings] = await Promise.all([
     run(db.from('products').select('id, name, price, sizes, images').eq('active', true)),
     run(db.from('offers').select('id, name, product_a, product_b, price').eq('active', true)),
@@ -86,15 +101,9 @@ async function placeOrder(req: Request, body: any) {
   const shop = createPricing(products, offers);
   const { lines, error } = shop.check(body?.lines) as any;
   if (error) return fail(error, 409);
-  const c = body.customer;
-  const phone = checkPhone(c?.country ?? 'IN', c?.phone) as any;
-  if (phone.error) return fail(phone.error);
-  const customer = {
-    name: text(c?.name, 100), phone: phone.number, country_code: phone.dial, email: text(c?.email, 200), address: text(c?.address, 300),
-    pincode: text(c?.pincode, 6), city: text(c?.city, 100), state: text(c?.state, 60),
-  };
-  if (!customer.name || !customer.address || !customer.city || !STATES.includes(customer.state) ||
-    !/^[1-9]\d{5}$/.test(customer.pincode) || (customer.email && !EMAIL.test(customer.email))) return fail('Please check your delivery details.');
+  const checked = readDelivery(body.customer);
+  if (!checked.details) return fail(checked.error);
+  const customer = checked.details;
 
   // Prices always come from the database, never from the browser.
   const q = shop.quote(lines);
@@ -107,19 +116,16 @@ async function placeOrder(req: Request, body: any) {
   const paymentOrderId = m === 'demo'
     ? `demo_${crypto.randomUUID()}`
     : (await razorpay('/orders', { amount: q.total * 100, currency: 'INR', receipt: orderNumber })).id;
-  const account = await customerOf(req);
   await run(db.from('orders').insert({
-    order_number: orderNumber, customer_id: account?.id ?? null, is_test: m !== 'live', ...customer,
+    order_number: orderNumber, customer_id: account.id, is_test: m !== 'live', ...customer,
     items: lines.map((l: any) => {
       const p: any = shop.productById(l.id);
       return { ...l, name: p.name, price: p.price, image: p.images[0] ?? '' };
     }),
     subtotal: q.subtotal, offer_saving: q.offerSaving, total: q.total, payment_order_id: paymentOrderId,
   }));
-  if (account) {
-    const { address, city, state, pincode, email } = customer;
-    await run(db.from('customers').update({ address, city, state, pincode, email: email || account.email }).eq('id', account.id));
-  }
+  const { address, city, state, pincode, email } = customer;
+  await run(db.from('customers').update({ address, city, state, pincode, email: email || account.email }).eq('id', account.id));
   return json({ orderNumber, paymentOrderId, total: q.total, mode: m, keyId: m === 'demo' ? null : env('RAZORPAY_KEY_ID') });
 }
 
@@ -130,6 +136,14 @@ async function signUp(body: any) {
   if (!name) return fail('Please enter your name.');
   if (phone.error) return fail(phone.error);
   if (badPassword(body?.password)) return fail('Choose a password of at least 8 characters.');
+  // Registering at checkout also sends the delivery address. Signing up from the top of the page does not.
+  let delivery = {};
+  if (body.address !== undefined) {
+    const checked = readDelivery(body);
+    if (!checked.details) return fail(checked.error);
+    const { email, address, city, state, pincode } = checked.details;
+    delivery = { email, address, city, state, pincode };
+  }
   const taken = () => fail('This mobile number already has an account. Please sign in.', 409);
   if (await run(db.from('customers').select('id').eq('country_code', phone.dial).eq('phone', phone.number).maybeSingle())) return taken();
   const { data, error } = await db.auth.admin.createUser({ email: loginName(phone), password: body.password, email_confirm: true });
@@ -138,7 +152,7 @@ async function signUp(body: any) {
     if (error.code === 'weak_password') return fail('That password is too easy to guess. Please choose another.');
     throw error;
   }
-  const saved = await db.from('customers').insert({ id: data.user.id, name, country: body.country, country_code: phone.dial, phone: phone.number });
+  const saved = await db.from('customers').insert({ id: data.user.id, name, country: body.country, country_code: phone.dial, phone: phone.number, ...delivery });
   if (saved.error) {
     await db.auth.admin.deleteUser(data.user.id);
     throw saved.error;

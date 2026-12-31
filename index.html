@@ -626,10 +626,12 @@
   <div id="deliveryModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-plum/60 backdrop-blur-sm p-4" role="dialog" aria-modal="true" aria-labelledby="deliveryTitle">
     <form id="deliveryForm" class="bg-ivory rounded-2xl max-w-md w-full max-h-full overflow-y-auto p-6 sm:p-8 border border-hairline shadow-2xl space-y-5">
       <div class="flex items-center justify-between">
-        <h3 id="deliveryTitle" class="font-serif text-3xl text-plum">Delivery details</h3>
+        <h3 id="deliveryTitle" class="font-serif text-3xl text-plum"></h3>
         <button type="button" onclick="closeModal('deliveryModal')" class="p-2 -mr-2 text-muted hover:text-plum" aria-label="Close">✕</button>
       </div>
-      <div class="grid grid-cols-2 gap-3">
+      <p id="haveAccount" class="text-sm text-muted">Register to place your order. Already have an account? <button type="button" id="checkoutSignIn" class="text-plum font-medium underline underline-offset-4">Sign in</button></p>
+      <div id="orderReview" class="hidden space-y-5 text-sm"></div>
+      <div id="deliveryFields" class="grid grid-cols-2 gap-3">
           <label class="block text-xs text-muted space-y-1 col-span-2"><span>Full name</span><input name="name" required maxlength="100" autocomplete="name" class="w-full bg-white/60 border border-hairline rounded-xl px-4 py-3 text-base text-plum focus:outline-none focus:border-plum" /></label>
           <fieldset class="col-span-2 space-y-1">
             <legend class="text-xs text-muted">Mobile number</legend>
@@ -645,6 +647,7 @@
           <label class="block text-xs text-muted space-y-1 col-span-2 sm:col-span-1"><span>City</span><select id="citySelect" name="city" required disabled class="w-full bg-white/60 border border-hairline rounded-xl px-4 py-3 text-base text-plum focus:outline-none focus:border-plum disabled:opacity-60"><option value="">Choose state first</option></select></label>
           <label id="otherCity" class="block text-xs text-muted space-y-1 col-span-2 hidden"><span>Your city, town or village</span><input name="otherCity" maxlength="100" autocomplete="address-level2" disabled class="w-full bg-white/60 border border-hairline rounded-xl px-4 py-3 text-base text-plum focus:outline-none focus:border-plum" /></label>
           <label class="block text-xs text-muted space-y-1 col-span-2"><span>PIN code</span><input name="pincode" required maxlength="6" inputmode="numeric" autocomplete="postal-code" pattern="[1-9][0-9]{5}" title="6-digit PIN code" class="w-full bg-white/60 border border-hairline rounded-xl px-4 py-3 text-base text-plum focus:outline-none focus:border-plum" /></label>
+          <label id="newPassword" class="block text-xs text-muted space-y-1 col-span-2"><span>Password</span><input name="password" type="password" required minlength="8" autocomplete="new-password" placeholder="At least 8 characters" class="w-full bg-white/60 border border-hairline rounded-xl px-4 py-3 text-base text-plum focus:outline-none focus:border-plum" /></label>
       </div>
       <p id="testNote" class="hidden text-sm text-plum bg-blush py-2.5 px-4 rounded-xl">Test mode: no money is taken and nothing will be shipped.</p>
       <p id="deliveryError" role="alert" class="text-sm text-red-800"></p>
@@ -974,7 +977,7 @@
     async function post(url, body) {
       const r = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json', ...(await authHeaders()) }, body: JSON.stringify(body) });
       const data = await r.json().catch(() => ({}));
-      if (!r.ok) throw new Error(data.error ?? 'Something went wrong. Please try again.');
+      if (!r.ok) throw Object.assign(new Error(data.error ?? 'Something went wrong. Please try again.'), { status: r.status });
       return data;
     }
     const loadRazorpay = () => new Promise((ok, fail) => {
@@ -986,7 +989,11 @@
       document.body.append(s);
     });
 
+    // Checkout has three steps: 'register' (or 'edit' for a signed-in customer), then 'pay'
     let payMode = 'demo';
+    let step = 'register';
+    let customer = null;
+    let resumeCheckout = false;
     async function handleCheckout() {
       if (cart.length === 0) return;
       const status = await fetch('/api/status').then((r) => r.json()).catch(() => ({ open: false }));
@@ -996,11 +1003,65 @@
         return showResult('Ordering is paused', 'We are not taking online orders right now, so nothing was charged. Your bag is saved.', `Bag total: ${rupees(total)}`);
       }
       payMode = status.mode;
-      document.getElementById('testNote').classList.toggle('hidden', payMode === 'live');
-      document.getElementById('deliveryError').textContent = '';
-      document.getElementById('payBtn').textContent = payMode === 'live' ? `Pay ${rupees(total)}` : `Continue to test payment · ${rupees(total)}`;
+      if (!account) await refreshAccount();
       await fillDelivery();
+      delivery.password.disabled = Boolean(account);
+      // A customer whose address we already have goes straight to payment
+      showStep(!account ? 'register' : deliveryForm.checkValidity() ? 'pay' : 'edit');
       openModal('deliveryModal');
+    }
+    function readDelivery() {
+      const { otherCity, password, ...details } = Object.fromEntries(new FormData(deliveryForm));
+      if (details.city === OTHER) details.city = otherCity.trim();
+      return details;
+    }
+    function showStep(next) {
+      step = next;
+      const paying = step === 'pay';
+      const registering = step === 'register';
+      document.getElementById('deliveryTitle').textContent = paying ? 'Pay to place your order' : registering ? 'Create your account' : 'Delivery details';
+      document.getElementById('haveAccount').classList.toggle('hidden', !registering);
+      document.getElementById('deliveryFields').classList.toggle('hidden', paying);
+      document.getElementById('newPassword').classList.toggle('hidden', !registering);
+      delivery.password.disabled = !registering;
+      if (!registering) delivery.password.value = '';
+      document.getElementById('testNote').classList.toggle('hidden', !paying || payMode === 'live');
+      document.getElementById('deliveryError').textContent = '';
+      const { total, offerSaving } = shop.quote(cart);
+      document.getElementById('payBtn').textContent = registering ? 'Register and continue' : !paying ? 'Save and continue' : payMode === 'live' ? `Pay ${rupees(total)}` : `Continue to test payment · ${rupees(total)}`;
+      const review = document.getElementById('orderReview');
+      review.classList.toggle('hidden', !paying);
+      deliveryForm.scrollTop = 0;
+      if (!paying) return;
+      customer = readDelivery();
+      review.innerHTML = `
+        <ul class="divide-y divide-hairline border-y border-hairline text-plum">
+          ${cart.map((l) => {
+            const p = shop.productById(l.id);
+            return `<li class="py-3 flex justify-between gap-3"><span>${l.qty} × ${esc(p.name)} (${esc(l.size)})</span><span>${rupees(p.price * l.qty)}</span></li>`;
+          }).join('')}
+          ${offerSaving ? `<li class="py-3 flex justify-between gap-3"><span>Offer saving</span><span>−${rupees(offerSaving)}</span></li>` : ''}
+          <li class="py-3 flex justify-between gap-3 font-medium"><span>Total, with free shipping</span><span>${rupees(total)}</span></li>
+        </ul>
+        <div class="space-y-1 text-muted">
+          <p class="flex justify-between gap-3"><span>Deliver to</span><button type="button" data-change class="text-plum font-medium underline underline-offset-4">Change</button></p>
+          <p class="text-plum font-medium break-words">${esc(customer.name)}</p>
+          <p class="break-words">${esc(customer.address)}, ${esc(customer.city)}, ${esc(customer.state)} ${esc(customer.pincode)}</p>
+          <p>+${COUNTRIES.get(customer.country).dial} ${esc(customer.phone)}</p>
+        </div>`;
+    }
+    document.getElementById('orderReview').addEventListener('click', (e) => {
+      if (e.target.closest('[data-change]')) showStep('edit');
+    });
+    document.getElementById('checkoutSignIn').addEventListener('click', () => signInToCheckout());
+    function signInToCheckout() {
+      closeModal('deliveryModal');
+      openAccount();
+      resumeCheckout = true;
+      // Carry over the number if it was already typed
+      signForm.elements.country.value = delivery.country.value;
+      signForm.elements.phone.value = delivery.phone.value;
+      signForm.elements.country.refresh();
     }
 
     // Dummy payment screen, shown until Razorpay keys are added
@@ -1017,7 +1078,7 @@
       closeModal('deliveryModal');
       // A paid order must never look like an unpaid bag, so empty it either way.
       setCart([]);
-      document.getElementById('deliveryForm').reset();
+      deliveryForm.reset();
       showCities();
       try {
         await confirm();
@@ -1068,7 +1129,8 @@
 
     // State first, then the cities of that state
     const OTHER = 'Other';
-    const delivery = document.getElementById('deliveryForm').elements;
+    const deliveryForm = document.getElementById('deliveryForm');
+    const delivery = deliveryForm.elements;
     let places;
     async function loadPlaces() {
       if (places) return;
@@ -1114,15 +1176,25 @@
       }
     }
 
-    document.getElementById('deliveryForm').addEventListener('submit', async (e) => {
+    deliveryForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       const btn = document.getElementById('payBtn');
       const error = document.getElementById('deliveryError');
-      const { otherCity, ...customer } = Object.fromEntries(new FormData(e.currentTarget));
-      if (customer.city === OTHER) customer.city = otherCity.trim();
+      if (step === 'edit') return showStep('pay');
       btn.disabled = true;
       error.textContent = '';
       try {
+        if (step === 'register') {
+          const details = readDelivery();
+          const { password } = Object.fromEntries(new FormData(deliveryForm));
+          await post('/api/signup', { ...details, password });
+          await signIn(checkPhone(details.country, details.phone), password);
+          await refreshAccount();
+          if (!account) throw new Error('Your account is ready, but it could not be opened. Please sign in.');
+          showStep('pay');
+          btn.disabled = false;
+          return;
+        }
         if (payMode !== 'demo') await loadRazorpay();
         const order = await post('/api/order', { lines: cart, customer, expectedTotal: shop.quote(cart).total });
         if (order.mode === 'demo') {
@@ -1151,6 +1223,11 @@
         pay.on('payment.failed', () => { error.textContent = 'That payment didn’t go through. You can try again.'; });
         pay.open();
       } catch (err) {
+        if (err.status === 401) {
+          account = null;
+          showStep('register');
+          refreshAccount();
+        }
         error.textContent = err.message;
         btn.disabled = false;
       }
@@ -1188,6 +1265,7 @@
       document.getElementById('signError').textContent = '';
     }
     function openAccount() {
+      resumeCheckout = false;
       const view = document.getElementById('accountView');
       signForm.classList.toggle('hidden', Boolean(account));
       view.classList.toggle('hidden', !account);
@@ -1219,7 +1297,12 @@
       }
       openModal('accountModal');
     }
-    document.getElementById('signSwitch').addEventListener('click', () => showSignForm(signMode === 'in' ? 'up' : 'in'));
+    document.getElementById('signSwitch').addEventListener('click', () => {
+      if (!resumeCheckout) return showSignForm(signMode === 'in' ? 'up' : 'in');
+      // Came here from checkout, so go back to the full registration form
+      closeModal('accountModal');
+      openModal('deliveryModal');
+    });
     signForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       const btn = document.getElementById('signBtn');
@@ -1236,7 +1319,13 @@
         if (!account) throw new Error('Could not load your account. Please try again.');
         signForm.reset();
         closeModal('accountModal');
-        showToast(signMode === 'up' ? 'Your account is ready.' : 'You are signed in.');
+        if (resumeCheckout) {
+          // Use the saved details of this account, not what was half typed before signing in
+          deliveryForm.reset();
+          showCities();
+          delivery.country.refresh();
+          await handleCheckout();
+        } else showToast(signMode === 'up' ? 'Your account is ready.' : 'You are signed in.');
       } catch (err) {
         error.textContent = err.message;
       }
@@ -1246,7 +1335,7 @@
       if (e.target.id !== 'signOutBtn') return;
       await signOut().catch(() => {});
       account = null;
-      document.getElementById('deliveryForm').reset();
+      deliveryForm.reset();
       if (places) showCities();
       await refreshAccount();
       closeModal('accountModal');

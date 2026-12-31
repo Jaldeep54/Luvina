@@ -20,7 +20,7 @@ It is also wise to turn off new sign-ups in the Supabase authentication settings
 
 ## Customer accounts
 
-Shoppers can create an account with their mobile number and a password, or check out as a guest. Mobile numbers are not verified by SMS, so an account only ever shows orders placed while signed in to it.
+Every order needs an account. At checkout, a new customer registers with their delivery details and a password, then pays. A returning customer signs in and goes straight to payment. Mobile numbers are not verified by SMS, so an account only ever shows orders placed while signed in to it.
 
 If a customer forgets their password, open **Customers** in the admin panel, call them on their number to be sure it is them, and set a new one.
 
