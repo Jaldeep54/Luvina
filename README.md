@@ -24,6 +24,8 @@ Every order needs an account. At checkout, a new customer registers with their d
 
 If a customer forgets their password, open **Customers** in the admin panel, call them on their number to be sure it is them, and set a new one.
 
+Customers follow their orders under **My account > Orders**. The status and tracking number there come straight from the order in the admin panel.
+
 ## Payments
 
 Until Razorpay keys are added, checkout uses a dummy payment screen. It is labelled as a test, takes no money, and its orders are marked **Test** in the admin panel.

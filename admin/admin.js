@@ -165,7 +165,7 @@ const pages = {
           <span><strong>${esc(i.name)}</strong><br /><span class="muted small">${when(i.created_at)}</span></span>
           <span>${i.product_name ? `<span class="small muted">${esc(i.product_name)}</span><br />` : ''}${esc(i.message.slice(0, 110))}${i.message.length > 110 ? '…' : ''}</span>
           <span></span><span><span class="tag ${i.status}">${INQUIRY_STATUS[i.status]}</span></span>
-        </button></li>`), 'No inquiries here. Questions from the website form arrive on this page.')}`;
+        </button></li>`), 'No inquiries here.')}`;
   },
 
   customers() {
@@ -275,6 +275,7 @@ function openOrder(o) {
     <div class="form">
       <label>Status<select name="status">${options(o.paid_at ? Object.fromEntries(Object.entries(ORDER_STATUS).filter(([k]) => k !== 'pending')) : { pending: ORDER_STATUS.pending, cancelled: ORDER_STATUS.cancelled }, o.status)}</select></label>
       <label>Courier and tracking number<input name="tracking" maxlength="120" value="${esc(o.tracking)}" /></label>
+      <p class="wide muted">The customer sees the status and tracking number in their account as soon as you save.</p>
       <label class="wide">Private note<textarea name="note" rows="2" maxlength="1000">${esc(o.note)}</textarea></label>
     </div>
     <p class="error" role="alert"></p>

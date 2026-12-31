@@ -165,14 +165,24 @@
     </div>
 
     <!-- Mobile Navigation Drawer -->
-    <div id="mobileMenu" class="hidden md:hidden border-t border-hairline bg-ivory px-6 py-4 space-y-3 text-sm">
-      <div data-cats="mobile" class="space-y-3">
-        <a href="#products" onclick="filterProducts('Innerwear'); toggleMobileMenu();" class="block py-1 text-plum">Innerwear</a>
-        <a href="#products" onclick="filterProducts('Shapewear'); toggleMobileMenu();" class="block py-1 text-plum">Shapewear</a>
-        <a href="#products" onclick="filterProducts('Athleisure'); toggleMobileMenu();" class="block py-1 text-plum">Athleisure</a>
+    <div id="mobileMenu" class="hidden md:hidden border-t border-hairline bg-ivory px-6 py-3 text-sm">
+      <div class="border-b border-hairline py-1">
+        <div class="flex items-center justify-between">
+          <a href="#products" onclick="filterProducts('All'); toggleMobileMenu();" class="flex-1 py-3 text-base font-medium text-plum">Shop</a>
+          <button data-submenu="shopMenu" aria-expanded="true" aria-controls="shopMenu" aria-label="Shop categories" class="p-3 -mr-3 text-plum"><svg class="w-4 h-4 transition-transform" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9.5 6 6 6-6" /></svg></button>
+        </div>
+        <div id="shopMenu" data-cats="mobile" class="pl-4 pb-2"></div>
       </div>
-      <a href="#products" onclick="filterProducts('All'); toggleMobileMenu();" class="block py-1 text-muted">Shop all</a>
-      <button id="accountMenu" onclick="toggleMobileMenu(); openAccount();" class="block py-1 text-plum">Sign in</button>
+      <button id="signInMenu" onclick="toggleMobileMenu(); openAccount();" class="block w-full text-left py-4 text-base font-medium text-plum">Sign in</button>
+      <div id="accountMenu" class="hidden py-1">
+        <div class="flex items-center justify-between">
+          <button onclick="toggleMobileMenu(); openAccount();" class="flex-1 text-left py-3 text-base font-medium text-plum">My account</button>
+          <button data-submenu="accountSubmenu" aria-expanded="true" aria-controls="accountSubmenu" aria-label="Account pages" class="p-3 -mr-3 text-plum"><svg class="w-4 h-4 transition-transform" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9.5 6 6 6-6" /></svg></button>
+        </div>
+        <div id="accountSubmenu" class="pl-4 pb-2">
+          <button onclick="toggleMobileMenu(); openAccount('orders');" class="block w-full text-left py-2.5 text-plum">Orders</button>
+        </div>
+      </div>
     </div>
   </header>
 
@@ -438,32 +448,6 @@
     </div>
   </section>
 
-  <!-- INQUIRY FORM -->
-  <section id="contact" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-20 sm:pb-28 scroll-mt-24">
-    <div class="bg-blush rounded-2xl border border-hairline p-6 sm:p-12 lg:p-16 grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-16">
-      <div>
-        <h2 class="font-serif text-[2.6rem] sm:text-6xl leading-[1.02] font-normal text-plum">
-          Questions? <span class="italic">Just ask.</span>
-        </h2>
-        <p class="text-muted text-sm sm:text-base leading-relaxed max-w-sm mt-5">
-          Not sure about a size, or want to know more about a piece? Leave your number and we will get back to you.
-        </p>
-      </div>
-      <form id="inquiryForm" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <label class="block text-xs text-muted space-y-1"><span>Your name</span><input name="name" required maxlength="100" autocomplete="name" class="w-full bg-white/70 border border-hairline rounded-xl px-4 py-3 text-base text-plum focus:outline-none focus:border-plum" /></label>
-        <label class="block text-xs text-muted space-y-1"><span>Mobile number</span><input name="phone" required type="tel" inputmode="numeric" autocomplete="tel-national" pattern="[6-9][0-9]{9}" maxlength="10" title="10-digit mobile number" class="w-full bg-white/70 border border-hairline rounded-xl px-4 py-3 text-base text-plum focus:outline-none focus:border-plum" /></label>
-        <label class="block text-xs text-muted space-y-1"><span>Email (optional)</span><input name="email" type="email" maxlength="200" autocomplete="email" class="w-full bg-white/70 border border-hairline rounded-xl px-4 py-3 text-base text-plum focus:outline-none focus:border-plum" /></label>
-        <label class="block text-xs text-muted space-y-1"><span>About (optional)</span><select id="inquiryProduct" name="product" class="w-full bg-white/70 border border-hairline rounded-xl px-4 py-3 text-base text-plum focus:outline-none focus:border-plum"><option value="">General question</option></select></label>
-        <label class="block text-xs text-muted space-y-1 sm:col-span-2"><span>Your question</span><textarea name="message" required maxlength="2000" rows="4" class="w-full bg-white/70 border border-hairline rounded-xl px-4 py-3 text-base text-plum focus:outline-none focus:border-plum"></textarea></label>
-        <input name="website" tabindex="-1" autocomplete="off" aria-hidden="true" class="hidden" />
-        <div class="sm:col-span-2 flex flex-wrap items-center gap-4">
-          <button id="inquiryBtn" class="bg-plum text-white px-7 py-3.5 rounded-full text-sm font-medium hover:bg-plum/85 transition-colors disabled:opacity-40">Send question</button>
-          <p id="inquiryResult" role="status" class="text-sm text-plum"></p>
-        </div>
-      </form>
-    </div>
-  </section>
-
   <!-- 9. FOOTER -->
   <footer class="relative bg-plum text-ivory overflow-hidden pt-16 sm:pt-20 pb-8 border-t border-white/10">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
@@ -499,7 +483,6 @@
           <a href="#" onclick="showToast('Free 7-day size exchange on all unworn pieces.'); return false;" class="block text-sm text-white/80 hover:text-white transition-colors">Refund &amp; Size Exchange</a>
           <a href="#" onclick="showToast('Your privacy is protected with 100% discreet billing & packaging.'); return false;" class="block text-sm text-white/80 hover:text-white transition-colors">Privacy Policy</a>
           <a href="#" onclick="showToast('Terms of Service © 2026 Poise &amp; Plush.'); return false;" class="block text-sm text-white/80 hover:text-white transition-colors">Terms of Service</a>
-          <a href="#contact" class="block text-sm text-white/80 hover:text-white transition-colors">Contact us</a>
           <div id="contactLinks" class="space-y-3"></div>
         </div>
       </div>
@@ -605,7 +588,7 @@
         <p id="signError" role="alert" class="text-sm text-red-800"></p>
         <button id="signBtn" class="w-full bg-plum text-white py-3.5 rounded-full text-sm font-medium hover:bg-plum/90 transition-colors disabled:opacity-40"></button>
         <p class="text-sm text-muted text-center"><span id="signAsk"></span> <button type="button" id="signSwitch" class="text-plum font-medium underline underline-offset-4"></button></p>
-        <p id="signForgot" class="text-xs text-muted text-center">Forgot your password? <a href="#contact" onclick="closeModal('accountModal')" class="underline underline-offset-4">Contact us</a> and we will help you set a new one.</p>
+        <p id="signForgot" class="text-xs text-muted text-center">Forgot your password? <span id="helpLink">Contact us</span> and we will help you set a new one.</p>
       </form>
       <div id="accountView" class="hidden space-y-5"></div>
     </div>
@@ -780,7 +763,7 @@
       const link = (c, cls, extra = '') => `<a href="#products" data-cat="${esc(c)}" onclick="filterProducts(this.dataset.cat);${extra}" class="${cls}">${esc(c)}</a>`;
       const styles = {
         top: ['hover:text-plum transition-colors'],
-        mobile: ['block py-1 text-plum', 'toggleMobileMenu()'],
+        mobile: ['block py-2.5 text-plum', 'toggleMobileMenu()'],
         footer: ['block text-sm text-white/80 hover:text-white transition-colors'],
       };
       document.querySelectorAll('[data-cats]').forEach((el) => {
@@ -937,6 +920,15 @@
       document.getElementById('mobileMenu').classList.toggle('hidden');
     }
     document.getElementById('mobileMenuBtn').addEventListener('click', toggleMobileMenu);
+    document.querySelectorAll('[data-submenu]').forEach((btn) => {
+      const show = (open) => {
+        btn.setAttribute('aria-expanded', open);
+        btn.firstElementChild.classList.toggle('rotate-180', open);
+        document.getElementById(btn.dataset.submenu).classList.toggle('hidden', !open);
+      };
+      btn.addEventListener('click', () => show(btn.getAttribute('aria-expanded') !== 'true'));
+      show(true);
+    });
 
     // Video Modal
     function openVideoModal(title, desc, img) {
@@ -1237,6 +1229,7 @@
     let account = null;
     let signMode = 'in';
     const signForm = document.getElementById('signForm');
+    const STEPS = ['paid', 'packed', 'shipped', 'delivered'];
     const ORDER_STATUS = { paid: 'Order received', packed: 'Packed', shipped: 'Shipped', delivered: 'Delivered', exchange: 'Exchange', cancelled: 'Cancelled' };
 
     async function refreshAccount() {
@@ -1247,7 +1240,8 @@
       }
       const label = account ? account.profile.name.split(' ')[0] : 'Sign in';
       document.getElementById('accountLabel').textContent = label;
-      document.getElementById('accountMenu').textContent = account ? 'My account' : 'Sign in';
+      document.getElementById('accountMenu').classList.toggle('hidden', !account);
+      document.getElementById('signInMenu').classList.toggle('hidden', Boolean(account));
       document.getElementById('accountBtn').title = account ? 'My account' : 'Sign in';
     }
     function showSignForm(mode) {
@@ -1264,25 +1258,81 @@
       document.getElementById('signForgot').classList.toggle('hidden', up);
       document.getElementById('signError').textContent = '';
     }
-    function openAccount() {
+    const when = (time, options) => new Date(time).toLocaleString('en-IN', options);
+    function trackOrder(o) {
+      const times = o.status_times ?? {};
+      // Cancelled and exchanged orders show the steps they really went through
+      const steps = STEPS.includes(o.status) ? STEPS : [...STEPS.filter((s) => times[s]), o.status];
+      const now = steps.indexOf(o.status);
+      return `
+        <ol class="pt-4">
+          ${steps.map((s, i) => `
+            <li class="relative flex gap-3 pb-5 last:pb-1"${i === now ? ' aria-current="step"' : ''}>
+              ${i < steps.length - 1 ? `<span class="absolute left-[7px] top-4 bottom-0 w-px ${i < now ? 'bg-plum' : 'bg-hairline'}"></span>` : ''}
+              <span class="relative mt-0.5 w-[15px] h-[15px] shrink-0 rounded-full border ${i <= now ? 'bg-plum border-plum' : 'bg-ivory border-plum/30'}"></span>
+              <span class="${i <= now ? 'text-plum' : 'text-muted'} ${i === now ? 'font-medium' : ''}">${ORDER_STATUS[s]}
+                ${i <= now && times[s] ? `<span class="block text-xs text-muted font-normal">${when(times[s], { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}</span>` : ''}
+              </span>
+            </li>`).join('')}
+        </ol>
+        ${o.tracking ? `<p class="mt-2 bg-blush rounded-xl px-4 py-2.5 text-plum break-words"><span class="text-muted">Courier and tracking number:</span> ${esc(o.tracking)}</p>` : ''}`;
+    }
+    let accountPage = 'account';
+    const openOrders = new Set();
+    function showOrders() {
+      const { orders } = account;
+      document.getElementById('accountTitle').textContent = 'Your orders';
+      document.getElementById('accountView').innerHTML = `
+        ${orders.length ? `<ul class="divide-y divide-hairline border-y border-hairline text-sm">${orders.map((o) => `
+          <li><details data-order="${esc(o.order_number)}" class="group py-4"${openOrders.has(o.order_number) ? ' open' : ''}>
+            <summary class="cursor-pointer list-none [&::-webkit-details-marker]:hidden space-y-1.5">
+              <span class="flex justify-between gap-3 font-medium text-plum"><span>${esc(o.order_number)}${o.is_test ? ' (test)' : ''}</span><span>${rupees(o.total)}</span></span>
+              <span class="block text-muted">${o.items.map((i) => `${i.qty} × ${esc(i.name)} (${esc(i.size)})`).join(', ')}</span>
+              <span class="flex flex-wrap items-center justify-between gap-2 text-muted">
+                <span>${when(o.created_at, { day: 'numeric', month: 'short', year: 'numeric' })}</span>
+                <span class="bg-blush text-plum text-xs font-medium px-3 py-1 rounded-full">${ORDER_STATUS[o.status]}</span>
+              </span>
+              <span class="block text-plum underline underline-offset-4 group-open:hidden">Track order</span>
+            </summary>
+            ${trackOrder(o)}
+          </details></li>`).join('')}</ul>` : '<p class="text-sm text-muted">You have no orders yet. They will appear here once you place one.</p>'}
+        <button data-page="account" class="text-sm text-plum font-medium underline underline-offset-4">Back to my account</button>`;
+    }
+    // Remember which orders are unfolded, so an update does not close them
+    document.getElementById('accountView').addEventListener('toggle', (e) => {
+      const id = e.target.dataset.order;
+      if (id && e.target.isConnected) openOrders[e.target.open ? 'add' : 'delete'](id);
+    }, true);
+    // While the orders are on screen, pick up status changes made in the admin panel
+    async function updateOrders() {
+      const showing = () => account && accountPage === 'orders' && !document.hidden && !document.getElementById('accountModal').classList.contains('hidden');
+      if (!showing()) return;
+      const before = JSON.stringify(account.orders);
+      await refreshAccount();
+      if (!account) return openAccount();
+      if (showing() && JSON.stringify(account.orders) !== before) showOrders();
+    }
+    setInterval(updateOrders, 15000);
+    document.addEventListener('visibilitychange', updateOrders);
+
+    function openAccount(page = 'account') {
       resumeCheckout = false;
+      accountPage = page;
       const view = document.getElementById('accountView');
       signForm.classList.toggle('hidden', Boolean(account));
       view.classList.toggle('hidden', !account);
-      if (account) {
+      if (!account) {
+        showSignForm('in');
+      } else if (page === 'orders') {
+        openOrders.clear();
+        if (account.orders[0]) openOrders.add(account.orders[0].order_number);
+        showOrders();
+      } else {
         const { profile: p, orders } = account;
         document.getElementById('accountTitle').textContent = `Hello, ${p.name.split(' ')[0]}`;
         view.innerHTML = `
           <p class="text-sm text-muted">+${esc(p.country_code)} ${esc(p.phone)}</p>
-          <div>
-            <h4 class="font-serif text-2xl text-plum mb-2">Your orders</h4>
-            ${orders.length ? `<ul class="divide-y divide-hairline border-y border-hairline">${orders.map((o) => `
-              <li class="py-3 text-sm space-y-1">
-                <div class="flex justify-between gap-3 font-medium text-plum"><span>${esc(o.order_number)}${o.is_test ? ' (test)' : ''}</span><span>${rupees(o.total)}</span></div>
-                <p class="text-muted">${o.items.map((i) => `${i.qty} × ${esc(i.name)} (${esc(i.size)})`).join(', ')}</p>
-                <p class="text-muted">${new Date(o.created_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })} · <span class="text-plum">${ORDER_STATUS[o.status]}</span>${o.tracking ? ` · ${esc(o.tracking)}` : ''}</p>
-              </li>`).join('')}</ul>` : '<p class="text-sm text-muted">Orders you place while signed in will appear here.</p>'}
-          </div>
+          <button data-page="orders" class="w-full flex items-center justify-between border-y border-hairline py-4 text-sm font-medium text-plum"><span>Orders</span><span class="text-muted font-normal">${orders.length || 'None yet'} ›</span></button>
           <details class="text-sm">
             <summary class="cursor-pointer text-plum font-medium">Change password</summary>
             <form id="passwordForm" class="flex gap-2 pt-3">
@@ -1292,10 +1342,9 @@
             <p id="passwordResult" role="status" class="pt-2 text-muted"></p>
           </details>
           <button id="signOutBtn" class="w-full border border-plum/25 text-plum py-3 rounded-full text-sm font-medium hover:border-plum transition-colors">Sign out</button>`;
-      } else {
-        showSignForm('in');
       }
       openModal('accountModal');
+      updateOrders();
     }
     document.getElementById('signSwitch').addEventListener('click', () => {
       if (!resumeCheckout) return showSignForm(signMode === 'in' ? 'up' : 'in');
@@ -1332,6 +1381,8 @@
       btn.disabled = false;
     });
     document.getElementById('accountView').addEventListener('click', async (e) => {
+      const page = e.target.closest('[data-page]')?.dataset.page;
+      if (page) return openAccount(page);
       if (e.target.id !== 'signOutBtn') return;
       await signOut().catch(() => {});
       account = null;
@@ -1356,24 +1407,6 @@
       btn.disabled = false;
     });
     refreshAccount();
-
-    // Inquiry form
-    document.getElementById('inquiryForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const form = e.currentTarget;
-      const btn = document.getElementById('inquiryBtn');
-      const result = document.getElementById('inquiryResult');
-      btn.disabled = true;
-      result.textContent = '';
-      try {
-        await post('/api/inquiry', Object.fromEntries(new FormData(form)));
-        form.reset();
-        result.textContent = 'Thank you. We have your question and will get back to you.';
-      } catch (err) {
-        result.textContent = err.message;
-      }
-      btn.disabled = false;
-    });
 
     // Toast Notification
     let toastTimer;
@@ -1422,12 +1455,13 @@
       bar.textContent = settings.announcement;
       bar.parentElement.classList.toggle('hidden', !settings.announcement);
       document.querySelectorAll('[data-offer]').forEach((el) => el.classList.toggle('hidden', !shop.hasOffers));
-      document.getElementById('inquiryProduct').append(...products.map((p) => new Option(p.name, p.name)));
       const contact = (href, label) => `<a href="${esc(href)}" class="block text-sm text-white/80 hover:text-white transition-colors">${esc(label)}</a>`;
       document.getElementById('contactLinks').innerHTML =
         (settings.phone ? contact(`tel:${settings.phone}`, settings.phone) : '') +
         (settings.email ? contact(`mailto:${settings.email}`, settings.email) : '') +
         (settings.whatsapp ? contact(`https://wa.me/${settings.whatsapp}`, 'WhatsApp') : '');
+      const help = settings.whatsapp ? `https://wa.me/${settings.whatsapp}?text=${encodeURIComponent('Hi Poise & Plush, I need help with my account password.')}` : settings.phone ? `tel:${settings.phone}` : settings.email ? `mailto:${settings.email}` : '';
+      if (help) document.getElementById('helpLink').innerHTML = `<a href="${esc(help)}" class="underline underline-offset-4">Contact us</a>`;
       renderCategories();
       filterProducts('All');
       renderCart();

@@ -164,7 +164,7 @@ async function myAccount(req: Request) {
   const c = await customerOf(req);
   if (!c) return fail('Please sign in again.', 401);
   // Only what the customer may see. Private notes stay in the admin panel.
-  const orders = await run(db.from('orders').select('order_number, created_at, status, is_test, items, total, tracking')
+  const orders = await run(db.from('orders').select('order_number, created_at, status, status_times, is_test, items, total, tracking')
     .eq('customer_id', c.id).neq('status', 'pending').order('created_at', { ascending: false }).limit(50));
   return json({ profile: c, orders });
 }
