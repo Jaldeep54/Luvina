@@ -137,3 +137,6 @@ dialog::backdrop { background: rgb(43 9 23 / .55); }
 }
 @media (max-width: 480px) { .form { grid-template-columns: 1fr; } .dlg { padding: 18px; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+.banner-media { display: block; width: 200px; aspect-ratio: 4 / 5; object-fit: cover; object-position: top; border-radius: 10px; background: var(--blush); }
+.upload-btn { position: relative; overflow: hidden; }
+.upload-btn input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }

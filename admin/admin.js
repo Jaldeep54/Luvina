@@ -213,6 +213,7 @@ const pages = {
         <p class="error wide" role="alert"></p>
         <div class="wide"><button class="btn">Save settings</button></div>
       </div></form>
+      <div class="panel"><h2>Home page banner</h2>${bannerPreview(s)}<br /><button class="btn line" data-act="banner">Change banner</button></div>
       <div class="panel"><h2>Payments</h2><p>${pay}</p></div>
       <form class="panel" data-form="password"><h2>Change password</h2><div class="form">
         <label>New password<input name="password" type="password" minlength="10" required autocomplete="new-password" /><small>At least 10 characters.</small></label>
@@ -332,7 +333,7 @@ function openProduct(p) {
   const cats = [...new Set([...data.settings.categories, ...(p ? [p.category] : [])])];
   openDialog(`<form class="dlg" data-form="product" data-id="${p?.id ?? ''}">
     ${dialogHead(p ? 'Edit product' : 'Add product')}
-    <div><h3>Photos</h3><p class="small muted">The first photo is the main one. Upright photos (4:5) look best.</p><br /><div class="photos" id="photos"></div></div>
+    <div><h3>Photos</h3><p class="small muted">Add as many photos as you like: you can pick several at once, or add more later. The first photo is the main one, and customers see the rest when they open the product. Upright photos (4:5) look best.</p><br /><div class="photos" id="photos"></div></div>
     <div class="form">
       <label class="wide">Product name<input name="name" required maxlength="120" value="${esc(p?.name)}" /></label>
       <label>Selling price (₹)<input name="price" type="number" min="1" step="1" inputmode="numeric" required value="${p?.price ?? ''}" /></label>
@@ -359,10 +360,10 @@ function renderPhotos(busy = 0) {
   $('#photos').innerHTML = photos.map((src, i) => `<div class="photo">${img(src)}<div>
       ${i ? `<button type="button" data-act="main-photo" data-i="${i}">Make main</button>` : '<span>Main</span>'}
       <button type="button" data-act="remove-photo" data-i="${i}" aria-label="Remove photo ${i + 1}">✕</button></div></div>`).join('') +
-    `<label class="upload">${busy ? `Uploading ${busy}…` : 'Add photos'}<input type="file" id="files" accept="image/*" multiple ${busy ? 'disabled' : ''} /></label>`;
+    `<label class="upload">${busy ? `Uploading ${busy}…` : photos.length ? '+ Add more photos' : '+ Add photos'}<input type="file" id="files" accept="image/*" multiple ${busy ? 'disabled' : ''} /></label>`;
 }
 /** Shrinks a photo so that the shop stays fast, then uploads it. */
-async function upload(file) {
+async function upload(file, bucket = 'products') {
   let bitmap;
   try {
     bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' });
@@ -381,8 +382,113 @@ async function upload(file) {
   let blob = await new Promise((ok) => canvas.toBlob(ok, 'image/webp', 0.86));
   if (blob?.type !== 'image/webp') blob = await new Promise((ok) => canvas.toBlob(ok, 'image/jpeg', 0.88));
   const path = `${crypto.randomUUID()}.${blob.type === 'image/webp' ? 'webp' : 'jpg'}`;
-  await run(sb.storage.from('products').upload(path, blob, { contentType: blob.type, cacheControl: '31536000' }));
-  return sb.storage.from('products').getPublicUrl(path).data.publicUrl;
+  await run(sb.storage.from(bucket).upload(path, blob, { contentType: blob.type, cacheControl: '31536000' }));
+  return sb.storage.from(bucket).getPublicUrl(path).data.publicUrl;
+}
+
+/* ---------- Banner ---------- */
+const BANNER_MB = 50;
+let banner = null;
+const bannerPreview = (b) => {
+  if (!b.banner_url) return '<p class="muted">The original picture is showing.</p>';
+  return b.banner_video
+    ? `<video class="banner-media" src="${esc(b.banner_url)}" poster="${esc(b.banner_poster)}" controls muted playsinline preload="metadata"></video>`
+    : `<img class="banner-media" src="${esc(b.banner_url)}" alt="Banner now on the website" />`;
+};
+function openBanner() {
+  const { banner_url, banner_poster, banner_video } = data.settings;
+  banner = { banner_url, banner_poster, banner_video };
+  openDialog(`<form class="dlg" data-form="banner">
+    ${dialogHead('Banner')}
+    <div id="bannerPreview"></div>
+    <div><label class="btn line upload-btn"><span id="bannerLabel">Choose a picture or video</span><input type="file" id="bannerFile" accept="image/*,video/mp4,video/webm" /></label></div>
+    <p class="small muted">Picture, or MP4 or WebM video, up to ${BANNER_MB} MB. Upright (4:5) fits best. Videos play without sound and repeat. A short video of under 5 MB opens much faster on phones.</p>
+    <p class="error" role="alert"></p>
+    <div class="dlg-foot"><button class="btn">Save banner</button><button type="button" class="btn line" data-act="reset-banner">Use the original picture</button></div>
+  </form>`);
+  $('#bannerPreview').innerHTML = bannerPreview(banner);
+}
+/** Takes a still from the video. This also proves that browsers can play it. */
+async function videoStill(file) {
+  const video = document.createElement('video');
+  const url = URL.createObjectURL(file);
+  try {
+    await new Promise((ok, fail) => {
+      video.muted = true;
+      video.playsInline = true;
+      video.preload = 'auto';
+      video.onloadeddata = () => { video.currentTime = Math.min(0.1, (video.duration || 0) / 2); };
+      video.onseeked = ok;
+      video.onerror = fail;
+      setTimeout(fail, 20000);
+      video.src = url;
+      video.load();
+    });
+    if (!video.videoWidth) throw new Error();
+    const canvas = document.createElement('canvas');
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    canvas.getContext('2d').drawImage(video, 0, 0);
+    return await new Promise((ok) => canvas.toBlob(ok, 'image/jpeg', 0.9));
+  } catch {
+    throw new Error('This video cannot be played in a web browser. Please save it as MP4 (H.264) and try again.');
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+/** Sends the video as it is and reports how much has gone up. */
+async function uploadVideo(file, progress) {
+  const { data: { session } } = await sb.auth.getSession();
+  const path = `${crypto.randomUUID()}.${file.type === 'video/webm' ? 'webm' : 'mp4'}`;
+  await new Promise((ok, fail) => {
+    const x = new XMLHttpRequest();
+    x.open('POST', `${SUPABASE_URL}/storage/v1/object/banner/${path}`);
+    x.setRequestHeader('authorization', `Bearer ${session.access_token}`);
+    x.setRequestHeader('apikey', SUPABASE_KEY);
+    x.setRequestHeader('content-type', file.type);
+    x.setRequestHeader('cache-control', 'max-age=31536000');
+    x.upload.onprogress = (e) => progress(Math.round((e.loaded / e.total) * 100));
+    x.onload = () => (x.status < 300 ? ok() : fail(new Error(x.status === 413 || x.responseText.includes('413') ? `The video is larger than ${BANNER_MB} MB.` : 'The video could not be uploaded. Please try again.')));
+    x.onerror = () => fail(new Error('The upload stopped. Please check your internet connection and try again.'));
+    x.send(file);
+  });
+  return sb.storage.from('banner').getPublicUrl(path).data.publicUrl;
+}
+async function chooseBanner(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const form = input.closest('form');
+  const label = $('#bannerLabel', form);
+  const buttons = form.querySelectorAll('button:not(.close)');
+  const error = $('.error', form);
+  const busy = (on) => { input.disabled = on; buttons.forEach((b) => { b.disabled = on; }); };
+  const mine = banner;
+  error.textContent = '';
+  busy(true);
+  label.textContent = 'Getting it ready…';
+  try {
+    if (file.size > BANNER_MB * 1024 * 1024) throw new Error(`This file is ${Math.ceil(file.size / 1048576)} MB. The limit is ${BANNER_MB} MB.`);
+    const next = { banner_poster: '', banner_video: false };
+    if (file.type.startsWith('video/')) {
+      if (!['video/mp4', 'video/webm'].includes(file.type)) throw new Error('Please use an MP4 or WebM video.');
+      const still = await videoStill(file);
+      next.banner_url = await uploadVideo(file, (n) => { label.textContent = `Uploading ${n}%. Keep this open.`; });
+      next.banner_poster = await upload(new File([still], 'still.jpg', { type: still.type }), 'banner');
+      next.banner_video = true;
+    } else {
+      label.textContent = 'Uploading…';
+      next.banner_url = await upload(file, 'banner');
+    }
+    if (mine !== banner || !form.isConnected) return;
+    Object.assign(banner, next);
+    $('#bannerPreview').innerHTML = bannerPreview(banner);
+    toast('Uploaded. Press Save banner to show it on the website.');
+  } catch (err) {
+    error.textContent = err.message;
+  }
+  label.textContent = 'Choose a picture or video';
+  input.value = '';
+  busy(false);
 }
 
 function openOffer(o) {
@@ -458,6 +564,15 @@ const forms = {
     });
     return 'Settings saved. The website is updated.';
   },
+  async banner() {
+    const old = [data.settings.banner_url, data.settings.banner_poster];
+    const next = { ...banner };
+    await save('settings', 1, next);
+    // Clear out the files that are no longer used, so they do not fill up the storage
+    const unused = old.filter((u) => u.includes('/banner/') && !Object.values(next).includes(u)).map((u) => u.split('/').pop());
+    if (unused.length) await sb.storage.from('banner').remove(unused);
+    return 'Banner saved. The website is updated.';
+  },
   async password(f) {
     const { error } = await sb.auth.updateUser({ password: f.password });
     if (error) throw new Error(error.message);
@@ -511,6 +626,11 @@ const actions = {
   offer: ({ id }) => (data.products.length ? openOffer(id && find('offers', id)) : toast('Add a product first.')),
   'add-size': () => $('#sizes').insertAdjacentHTML('beforeend', sizeRow()),
   'remove-size': (_, el) => el.parentElement.remove(),
+  banner: () => openBanner(),
+  'reset-banner'() {
+    Object.assign(banner, { banner_url: '', banner_poster: '', banner_video: false });
+    $('#bannerPreview').innerHTML = bannerPreview(banner);
+  },
   'remove-photo'({ i }) {
     photos.splice(i, 1);
     renderPhotos();
@@ -572,6 +692,7 @@ document.addEventListener('input', (e) => {
   render();
 });
 document.addEventListener('change', async (e) => {
+  if (e.target.id === 'bannerFile') return chooseBanner(e.target);
   if (e.target.id !== 'files') return;
   const files = [...e.target.files];
   const form = e.target.closest('form');

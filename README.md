@@ -26,6 +26,10 @@ If a customer forgets their password, open **Customers** in the admin panel, cal
 
 Customers follow their orders under **My account > Orders**. The status and tracking number there come straight from the order in the admin panel.
 
+## Home page banner
+
+Change it under **Settings > Home page banner**: a picture, or an MP4 or WebM video of up to 50 MB. Keep videos short and small, because every visitor downloads them.
+
 ## Payments
 
 Until Razorpay keys are added, checkout uses a dummy payment screen. It is labelled as a test, takes no money, and its orders are marked **Test** in the admin panel.
